@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="ww-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2c3e50"/>
+      <stop offset="100%" stop-color="#0f1722"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#ww-bg)"/>
+  <g stroke="#dcebf7" stroke-width="5" stroke-linecap="round" fill="none" transform="translate(64 64)">
+    <line x1="0" y1="-36" x2="0" y2="36"/>
+    <line x1="-31" y1="-18" x2="31" y2="18"/>
+    <line x1="-31" y1="18" x2="31" y2="-18"/>
+    <polyline points="-9,-26 0,-18 9,-26"/>
+    <polyline points="-9,26 0,18 9,26"/>
+    <polyline points="-27,-5 -16,-9 -18,-20"/>
+    <polyline points="27,5 16,9 18,20"/>
+    <polyline points="-27,5 -16,9 -18,20"/>
+    <polyline points="27,-5 16,-9 18,-20"/>
+  </g>
+  <circle cx="64" cy="64" r="6" fill="#93c5fd"/>
+</svg>

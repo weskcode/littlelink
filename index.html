@@ -31,14 +31,22 @@
   </head>
 
   <body>
+    <div class="scroll-rail" aria-hidden="true"><div class="scroll-rail__bar" id="scroll-bar"></div></div>
+
     <div class="wrap">
 
       <header class="head">
-        <img class="avatar" src="images/avatar.png" srcset="images/avatar@2x.png 2x" alt="Wes Keetch" width="64" height="64" fetchpriority="high">
-        <div class="head__copy">
-          <h1>Wes Keetch</h1>
-          <p class="stamp"><span class="live-dot" aria-hidden="true"></span><span>NYC <span class="accent" aria-hidden="true">&middot;</span> Building small, focused apps in Swift</span></p>
+        <div class="head__id">
+          <img class="avatar" src="images/avatar.png" srcset="images/avatar@2x.png 2x" alt="Wes Keetch" width="64" height="64" fetchpriority="high">
+          <div class="head__copy">
+            <h1>Wes Keetch</h1>
+            <p class="stamp">
+              <span class="live-dot" aria-hidden="true"></span>
+              <span><span id="nyc-clock">NYC</span> <span class="accent" aria-hidden="true">&middot;</span> Building small, focused apps in Swift</span>
+            </p>
+          </div>
         </div>
+        <button class="theme-btn" id="theme-toggle" type="button" aria-label="Switch to dark theme" hidden>Dark</button>
       </header>
 
       <main>
@@ -47,21 +55,62 @@
           <a class="pill" href="https://x.com/weskcode" target="_blank" rel="noopener">Twitter <span class="arrow" aria-hidden="true">&#8599;</span></a>
           <a class="pill" href="https://www.linkedin.com/in/wesley-keetch/" target="_blank" rel="noopener">LinkedIn <span class="arrow" aria-hidden="true">&#8599;</span></a>
           <a class="pill" href="https://www.instagram.com/waitwhereiswes/" target="_blank" rel="noopener">Instagram <span class="arrow" aria-hidden="true">&#8599;</span></a>
-          <a class="pill" href="mailto:wesleyk@duck.com">Email me</a>
+          <a class="pill pill--copy" id="copy-email" href="mailto:wesleyk@duck.com" data-email="wesleyk@duck.com">Email me</a>
+          <span class="sr-only" id="copy-status" aria-live="polite"></span>
+        </nav>
+
+        <nav class="dock" aria-label="Jump to app">
+          <a class="dock__item" href="#app-cheatsheet" data-target="app-cheatsheet" aria-label="Jump to CheatSheet">
+            <img class="app-icon app-icon--dock" src="images/apps/cheatsheet.png" alt="" width="44" height="44">
+            <span class="dock__tip" aria-hidden="true">CheatSheet</span>
+          </a>
+          <a class="dock__item" href="#app-neuronook" data-target="app-neuronook" aria-label="Jump to NeuroNook">
+            <img class="app-icon app-icon--dock" src="images/apps/neuronook.png" alt="" width="44" height="44">
+            <span class="dock__tip" aria-hidden="true">NeuroNook</span>
+          </a>
+          <a class="dock__item" href="#app-sunhat" data-target="app-sunhat" aria-label="Jump to SunHat">
+            <img class="app-icon app-icon--dock" src="images/apps/sunhat.png" alt="" width="44" height="44">
+            <span class="dock__tip" aria-hidden="true">SunHat</span>
+          </a>
+          <a class="dock__item" href="#app-rhoids" data-target="app-rhoids" aria-label="Jump to RHOIDS">
+            <img class="app-icon app-icon--dock" src="images/apps/rhoids.png" alt="" width="44" height="44">
+            <span class="dock__tip" aria-hidden="true">RHOIDS</span>
+          </a>
+          <a class="dock__item" href="#app-nudge" data-target="app-nudge" aria-label="Jump to Nudge">
+            <img class="app-icon app-icon--dock" src="images/apps/nudge.png" alt="" width="44" height="44">
+            <span class="dock__tip" aria-hidden="true">Nudge</span>
+          </a>
+          <a class="dock__item" href="#app-tweetstreak" data-target="app-tweetstreak" aria-label="Jump to TweetStreak">
+            <img class="app-icon app-icon--dock" src="images/apps/tweetstreak.svg" alt="" width="44" height="44">
+            <span class="dock__tip" aria-hidden="true">TweetStreak</span>
+          </a>
+          <a class="dock__item" href="#app-words-of-winter" data-target="app-words-of-winter" aria-label="Jump to Words of Winter">
+            <img class="app-icon app-icon--dock" src="images/apps/words-of-winter.svg" alt="" width="44" height="44">
+            <span class="dock__tip" aria-hidden="true">Winter</span>
+          </a>
+          <a class="dock__item" href="#app-quotereaper" data-target="app-quotereaper" aria-label="Jump to QuoteReaper">
+            <img class="app-icon app-icon--dock" src="images/apps/quotereaper.svg" alt="" width="44" height="44">
+            <span class="dock__tip" aria-hidden="true">QuoteReaper</span>
+          </a>
         </nav>
 
         <section class="apps" aria-labelledby="apps-heading">
           <h2 id="apps-heading" class="section-label">Shipped Apps</h2>
 
-          <article class="app-card app-card--featured" style="--i:0">
+          <article class="app-card app-card--featured" id="app-cheatsheet" data-motion="tilt" style="--i:0">
             <div class="app-card__kicker">
               <span>Latest ship &middot; macOS &middot; iOS</span>
               <span class="app-card__cta">Mac App Store <span class="arrow" aria-hidden="true">&#8599;</span></span>
             </div>
-            <h3 class="app-card__title">
-              <a class="app-card__primary" href="https://apps.apple.com/us/app/liquid-glass-notes-cheatsheet/id6784109231" target="_blank" rel="noopener">CheatSheet</a>
-            </h3>
-            <p class="app-card__desc">Keep one note pinned for commands, snippets, and checklists. No accounts, no cloud.</p>
+            <div class="app-card__lead">
+              <img class="app-icon app-icon--lg" src="images/apps/cheatsheet.png" alt="" width="52" height="52">
+              <div class="app-card__copy">
+                <h3 class="app-card__title">
+                  <a class="app-card__primary" href="https://apps.apple.com/us/app/liquid-glass-notes-cheatsheet/id6784109231" target="_blank" rel="noopener">CheatSheet</a>
+                </h3>
+                <p class="app-card__desc">Keep one note pinned for commands, snippets, and checklists. No accounts, no cloud.</p>
+              </div>
+            </div>
             <ul class="app-card__chips" aria-label="CheatSheet links">
               <li><a class="chip" href="https://cheatsheet.apphq.online/" target="_blank" rel="noopener" aria-label="CheatSheet website">website</a></li>
               <li><a class="chip" href="https://github.com/weskcode/cheatsheet" target="_blank" rel="noopener" aria-label="CheatSheet on GitHub">github</a></li>
@@ -71,14 +120,19 @@
 
           <div class="app-grid">
 
-            <article class="app-card" style="--i:1">
-              <div class="app-card__top">
-                <h3 class="app-card__title">
-                  <a class="app-card__primary" href="https://apps.apple.com/us/app/neuronook/id6745560129" target="_blank" rel="noopener">NeuroNook</a>
-                </h3>
-                <span class="app-card__plat">iOS <span class="arrow" aria-hidden="true">&#8599;</span></span>
+            <article class="app-card" id="app-neuronook" data-motion="bounce" style="--i:1">
+              <div class="app-card__lead">
+                <img class="app-icon" src="images/apps/neuronook.png" alt="" width="44" height="44" loading="lazy">
+                <div class="app-card__copy">
+                  <div class="app-card__top">
+                    <h3 class="app-card__title">
+                      <a class="app-card__primary" href="https://apps.apple.com/us/app/neuronook/id6745560129" target="_blank" rel="noopener">NeuroNook</a>
+                    </h3>
+                    <span class="app-card__plat">iOS <span class="arrow" aria-hidden="true">&#8599;</span></span>
+                  </div>
+                  <p class="app-card__desc">Private mood journal and ADHD-friendly check-in app.</p>
+                </div>
               </div>
-              <p class="app-card__desc">Private mood journal and ADHD-friendly check-in app.</p>
               <ul class="app-card__chips" aria-label="NeuroNook links">
                 <li><a class="chip" href="https://neuronook.app/" target="_blank" rel="noopener" aria-label="NeuroNook website">website</a></li>
                 <li><a class="chip" href="https://neuronook.app/support/" target="_blank" rel="noopener" aria-label="NeuroNook support">support</a></li>
@@ -86,27 +140,37 @@
               </ul>
             </article>
 
-            <article class="app-card" style="--i:2">
-              <div class="app-card__top">
-                <h3 class="app-card__title">
-                  <a class="app-card__primary" href="https://sunhat.apphq.online/" target="_blank" rel="noopener">SunHat</a>
-                </h3>
-                <span class="app-card__plat">iOS <span class="arrow" aria-hidden="true">&#8599;</span></span>
+            <article class="app-card" id="app-sunhat" data-motion="spin" style="--i:2">
+              <div class="app-card__lead">
+                <img class="app-icon" src="images/apps/sunhat.png" alt="" width="44" height="44" loading="lazy">
+                <div class="app-card__copy">
+                  <div class="app-card__top">
+                    <h3 class="app-card__title">
+                      <a class="app-card__primary" href="https://sunhat.apphq.online/" target="_blank" rel="noopener">SunHat</a>
+                    </h3>
+                    <span class="app-card__plat">iOS <span class="arrow" aria-hidden="true">&#8599;</span></span>
+                  </div>
+                  <p class="app-card__desc">Smart weather-triggered reminders based on live forecasts.</p>
+                </div>
               </div>
-              <p class="app-card__desc">Smart weather-triggered reminders based on live forecasts.</p>
               <ul class="app-card__chips" aria-label="SunHat links">
                 <li><a class="chip" href="https://github.com/weskcode/sunhat" target="_blank" rel="noopener" aria-label="SunHat on GitHub">github</a></li>
               </ul>
             </article>
 
-            <article class="app-card app-card--wide" style="--i:3">
-              <div class="app-card__top">
-                <h3 class="app-card__title">
-                  <a class="app-card__primary" href="https://apps.apple.com/us/app/toilet-health-timer-rhoids/id6772689484" target="_blank" rel="noopener">RHOIDS</a>
-                </h3>
-                <span class="app-card__plat">iOS &middot; Watch <span class="arrow" aria-hidden="true">&#8599;</span></span>
+            <article class="app-card app-card--wide" id="app-rhoids" data-motion="dial" style="--i:3">
+              <div class="app-card__lead">
+                <img class="app-icon" src="images/apps/rhoids.png" alt="" width="44" height="44" loading="lazy">
+                <div class="app-card__copy">
+                  <div class="app-card__top">
+                    <h3 class="app-card__title">
+                      <a class="app-card__primary" href="https://apps.apple.com/us/app/toilet-health-timer-rhoids/id6772689484" target="_blank" rel="noopener">RHOIDS</a>
+                    </h3>
+                    <span class="app-card__plat">iOS &middot; Watch <span class="arrow" aria-hidden="true">&#8599;</span></span>
+                  </div>
+                  <p class="app-card__desc">Privacy-first bathroom timer for iPhone and Apple Watch.</p>
+                </div>
               </div>
-              <p class="app-card__desc">Privacy-first bathroom timer for iPhone and Apple Watch.</p>
               <ul class="app-card__chips" aria-label="RHOIDS links">
                 <li><a class="chip" href="https://rhoids.apphq.online/" target="_blank" rel="noopener" aria-label="RHOIDS support">support</a></li>
                 <li><a class="chip" href="https://www.instagram.com/rhoids_app/" target="_blank" rel="noopener" aria-label="RHOIDS on Instagram">instagram</a></li>
@@ -117,51 +181,71 @@
               </ul>
             </article>
 
-            <article class="app-card" style="--i:4">
-              <div class="app-card__top">
-                <h3 class="app-card__title">
-                  <a class="app-card__primary" href="https://github.com/weskcode/nudge" target="_blank" rel="noopener">Nudge</a>
-                </h3>
-                <span class="app-card__plat">Desktop &middot; GitHub <span class="arrow" aria-hidden="true">&#8599;</span></span>
+            <article class="app-card" id="app-nudge" data-motion="nudge" style="--i:4">
+              <div class="app-card__lead">
+                <img class="app-icon" src="images/apps/nudge.png" alt="" width="44" height="44" loading="lazy">
+                <div class="app-card__copy">
+                  <div class="app-card__top">
+                    <h3 class="app-card__title">
+                      <a class="app-card__primary" href="https://github.com/weskcode/nudge" target="_blank" rel="noopener">Nudge</a>
+                    </h3>
+                    <span class="app-card__plat">Desktop &middot; GitHub <span class="arrow" aria-hidden="true">&#8599;</span></span>
+                  </div>
+                  <p class="app-card__desc">Menu bar app for gentle fullscreen break reminders.</p>
+                </div>
               </div>
-              <p class="app-card__desc">Menu bar app for gentle fullscreen break reminders.</p>
               <ul class="app-card__chips" aria-label="Nudge links">
                 <li><a class="chip" href="https://github.com/weskcode/nudge/releases/latest" target="_blank" rel="noopener" aria-label="Download Nudge">download</a></li>
                 <li><a class="chip" href="https://alternativeto.net/software/nudge-reminders/about/" target="_blank" rel="noopener" aria-label="Nudge on AlternativeTo">alternativeto</a></li>
               </ul>
             </article>
 
-            <article class="app-card" style="--i:5">
-              <div class="app-card__top">
-                <h3 class="app-card__title">
-                  <a class="app-card__primary" href="https://tweetstreak.apphq.online/" target="_blank" rel="noopener">TweetStreak</a>
-                </h3>
-                <span class="app-card__plat">iOS <span class="arrow" aria-hidden="true">&#8599;</span></span>
+            <article class="app-card" id="app-tweetstreak" data-motion="tilt" style="--i:5">
+              <div class="app-card__lead">
+                <img class="app-icon" src="images/apps/tweetstreak.svg" alt="" width="44" height="44" loading="lazy">
+                <div class="app-card__copy">
+                  <div class="app-card__top">
+                    <h3 class="app-card__title">
+                      <a class="app-card__primary" href="https://tweetstreak.apphq.online/" target="_blank" rel="noopener">TweetStreak</a>
+                    </h3>
+                    <span class="app-card__plat">iOS <span class="arrow" aria-hidden="true">&#8599;</span></span>
+                  </div>
+                  <p class="app-card__desc">Track daily posting goals with heatmaps and Home Screen widgets.</p>
+                </div>
               </div>
-              <p class="app-card__desc">Track daily posting goals with heatmaps and Home Screen widgets.</p>
               <ul class="app-card__chips" aria-label="TweetStreak links">
                 <li><a class="chip" href="https://github.com/weskcode/tweetstreak-privacy" target="_blank" rel="noopener" aria-label="TweetStreak privacy policy">privacy</a></li>
               </ul>
             </article>
 
-            <article class="app-card" style="--i:6">
-              <div class="app-card__top">
-                <h3 class="app-card__title">
-                  <a class="app-card__primary" href="https://words-of-winter.apphq.online/" target="_blank" rel="noopener">Words of Winter</a>
-                </h3>
-                <span class="app-card__plat">iOS <span class="arrow" aria-hidden="true">&#8599;</span></span>
+            <article class="app-card" id="app-words-of-winter" data-motion="spin" style="--i:6">
+              <div class="app-card__lead">
+                <img class="app-icon" src="images/apps/words-of-winter.svg" alt="" width="44" height="44" loading="lazy">
+                <div class="app-card__copy">
+                  <div class="app-card__top">
+                    <h3 class="app-card__title">
+                      <a class="app-card__primary" href="https://words-of-winter.apphq.online/" target="_blank" rel="noopener">Words of Winter</a>
+                    </h3>
+                    <span class="app-card__plat">iOS <span class="arrow" aria-hidden="true">&#8599;</span></span>
+                  </div>
+                  <p class="app-card__desc">Dark fantasy quote collection with daily quotes and trivia.</p>
+                </div>
               </div>
-              <p class="app-card__desc">Dark fantasy quote collection with daily quotes and trivia.</p>
             </article>
 
-            <article class="app-card" style="--i:7">
-              <div class="app-card__top">
-                <h3 class="app-card__title">
-                  <a class="app-card__primary" href="https://quotereaper.apphq.online/" target="_blank" rel="noopener">QuoteReaper</a>
-                </h3>
-                <span class="app-card__plat">iOS <span class="arrow" aria-hidden="true">&#8599;</span></span>
+            <article class="app-card" id="app-quotereaper" data-motion="tilt" style="--i:7">
+              <div class="app-card__lead">
+                <img class="app-icon" src="images/apps/quotereaper.svg" alt="" width="44" height="44" loading="lazy">
+                <div class="app-card__copy">
+                  <div class="app-card__top">
+                    <h3 class="app-card__title">
+                      <a class="app-card__primary" href="https://quotereaper.apphq.online/" target="_blank" rel="noopener">QuoteReaper</a>
+                    </h3>
+                    <span class="app-card__plat">iOS <span class="arrow" aria-hidden="true">&#8599;</span></span>
+                  </div>
+                  <p class="app-card__desc">Unofficial Red Rising companion with 213 quotes, daily widget, and trivia.</p>
+                </div>
               </div>
-              <p class="app-card__desc">Unofficial Red Rising companion with 213 quotes, daily widget, and trivia.</p>
             </article>
 
           </div>
@@ -175,6 +259,190 @@
       </footer>
 
     </div>
+
+    <script>
+      (() => {
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+        // Live NYC time
+        const clock = document.getElementById('nyc-clock');
+        const fmt = new Intl.DateTimeFormat('en-US', {
+          timeZone: 'America/New_York',
+          hour: 'numeric',
+          minute: '2-digit'
+        });
+        const updateClock = () => {
+          if (clock) clock.textContent = 'NYC · ' + fmt.format(new Date());
+        };
+        updateClock();
+        setInterval(updateClock, 30000);
+
+        // Session theme toggle
+        const root = document.documentElement;
+        const themeBtn = document.getElementById('theme-toggle');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+        const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : prefersDark.matches;
+        const syncThemeBtn = () => {
+          if (!themeBtn) return;
+          const dark = isDark();
+          themeBtn.textContent = dark ? 'Light' : 'Dark';
+          themeBtn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+        };
+        if (themeBtn) {
+          themeBtn.hidden = false;
+          syncThemeBtn();
+          themeBtn.addEventListener('click', () => {
+            root.dataset.theme = isDark() ? 'light' : 'dark';
+            syncThemeBtn();
+          });
+          prefersDark.addEventListener('change', () => {
+            if (!root.dataset.theme) syncThemeBtn();
+          });
+        }
+
+        // Copy email on "Email me" click (falls back to mailto when clipboard is unavailable)
+        const copyLink = document.getElementById('copy-email');
+        const copyStatus = document.getElementById('copy-status');
+        let copyTimer;
+        const runCopy = (e) => {
+          if (!copyLink || !navigator.clipboard) return;
+          const email = copyLink.dataset.email;
+          if (!email) return;
+          if (e) e.preventDefault();
+          navigator.clipboard.writeText(email).then(() => {
+            copyLink.textContent = 'Copied!';
+            copyLink.classList.add('is-copied');
+            if (copyStatus) copyStatus.textContent = 'Email address copied to clipboard.';
+            clearTimeout(copyTimer);
+            copyTimer = setTimeout(() => {
+              copyLink.textContent = 'Email me';
+              copyLink.classList.remove('is-copied');
+              if (copyStatus) copyStatus.textContent = '';
+            }, 1500);
+          }).catch(() => {
+            if (e) window.location.href = copyLink.href;
+          });
+        };
+        if (copyLink && navigator.clipboard) {
+          copyLink.addEventListener('click', runCopy);
+        }
+
+        // Scroll progress rail
+        const bar = document.getElementById('scroll-bar');
+        let ticking = false;
+        const updateScroll = () => {
+          ticking = false;
+          if (!bar) return;
+          const max = document.documentElement.scrollHeight - window.innerHeight;
+          const pct = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+          bar.style.transform = 'scaleX(' + pct.toFixed(4) + ')';
+        };
+        const queueScroll = () => {
+          if (!ticking) {
+            ticking = true;
+            requestAnimationFrame(updateScroll);
+          }
+        };
+        window.addEventListener('scroll', queueScroll, { passive: true });
+        window.addEventListener('resize', queueScroll, { passive: true });
+        updateScroll();
+
+        // Dock sync and smooth jump highlight
+        const dockItems = document.querySelectorAll('.dock__item');
+        dockItems.forEach((item) => {
+          const card = document.getElementById(item.dataset.target);
+          if (!card) return;
+          let pingTimer;
+          const setActive = (on) => card.classList.toggle('is-dock-active', on);
+          item.addEventListener('mouseenter', () => setActive(true));
+          item.addEventListener('mouseleave', () => setActive(false));
+          item.addEventListener('focus', () => {
+            if (item.matches(':focus-visible')) setActive(true);
+          });
+          item.addEventListener('blur', () => setActive(false));
+          item.addEventListener('click', (e) => {
+            e.preventDefault();
+            setActive(false);
+            if (history.replaceState) history.replaceState(null, '', '#' + card.id);
+            card.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+            const primary = card.querySelector('.app-card__primary');
+            if (primary) primary.focus({ preventScroll: true });
+            if (!reduced) {
+              clearTimeout(pingTimer);
+              card.classList.remove('is-pinged');
+              void card.offsetWidth;
+              card.classList.add('is-pinged');
+              pingTimer = setTimeout(() => card.classList.remove('is-pinged'), 700);
+            }
+          });
+        });
+
+        // Card 3D micro-tilt, cursor spotlight, and click ripple
+        const cards = document.querySelectorAll('.app-card');
+        cards.forEach((card) => {
+          if (!reduced && canHover) {
+            card.addEventListener('pointermove', (e) => {
+              if (e.pointerType !== 'mouse' || e.target.closest('.chip')) {
+                card.style.transform = '';
+                return;
+              }
+              const r = card.getBoundingClientRect();
+              const w = card.offsetWidth || r.width;
+              const h = card.offsetHeight || r.height;
+              const x = Math.min(1, Math.max(0, (e.clientX - r.left) / w));
+              const y = Math.min(1, Math.max(0, (e.clientY - r.top) / h));
+              card.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
+              card.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+              const rx = (0.5 - y) * 5;
+              const ry = (x - 0.5) * 5;
+              card.style.transform = 'perspective(760px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) translateY(-2px)';
+            });
+            card.addEventListener('pointerleave', () => {
+              card.style.transform = '';
+            });
+          }
+
+          if (!reduced) {
+            card.addEventListener('pointerdown', (e) => {
+              if (e.target.closest('.chip')) return;
+              let layer = card.querySelector('.ripple-layer');
+              if (!layer) {
+                layer = document.createElement('span');
+                layer.className = 'ripple-layer';
+                layer.setAttribute('aria-hidden', 'true');
+                card.appendChild(layer);
+              }
+              const r = card.getBoundingClientRect();
+              const dot = document.createElement('span');
+              dot.className = 'ripple';
+              const size = Math.max(r.width, r.height) * 0.42;
+              dot.style.width = size + 'px';
+              dot.style.height = size + 'px';
+              dot.style.left = (e.clientX - r.left - size / 2) + 'px';
+              dot.style.top = (e.clientY - r.top - size / 2) + 'px';
+              layer.appendChild(dot);
+              setTimeout(() => dot.remove(), 480);
+            });
+          }
+        });
+
+        // Scroll reveal for cards below initial viewport
+        if (!reduced && 'IntersectionObserver' in window) {
+          const belowFold = Array.from(cards).filter((c) => c.getBoundingClientRect().top > window.innerHeight * 0.92);
+          belowFold.forEach((c) => c.classList.add('is-reveal-pending'));
+          const io = new IntersectionObserver((entries) => {
+            entries.forEach((en) => {
+              if (en.isIntersecting) {
+                en.target.classList.remove('is-reveal-pending');
+                io.unobserve(en.target);
+              }
+            });
+          }, { threshold: 0.12 });
+          belowFold.forEach((c) => io.observe(c));
+        }
+      })();
+    </script>
   </body>
 
 </html>
