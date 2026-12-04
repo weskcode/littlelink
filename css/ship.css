@@ -115,8 +115,8 @@ body {
   to { transform: scale(3.2); opacity: 0; }
 }
 @keyframes card-ping {
-  0%   { box-shadow: 0 0 0 0 var(--accent); }
-  50%  { box-shadow: 0 0 0 5px var(--glow), 0 0 0 2px var(--accent); }
+  0%   { box-shadow: 0 0 0 0 var(--hl); }
+  50%  { box-shadow: 0 0 0 5px var(--spot), 0 0 0 2px var(--hl); }
   100% { box-shadow: 0 0 0 0 transparent; }
 }
 
@@ -433,8 +433,30 @@ h1 {
   box-shadow: 0 3px 0 var(--rule);
   --mx: 50%;
   --my: 50%;
+  --hl: var(--hl-light, var(--ink));
+  --spot: var(--glow);
   animation: card-pop 340ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i, 0) * 45ms + 140ms) backwards;
   transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 150ms ease, border-color 150ms ease, opacity 320ms ease;
+}
+
+/* Per-app highlight colors, sampled from each app icon.
+   Each value keeps 4.5:1 contrast on its card surface, also under the 14% spotlight tint. */
+#app-cheatsheet      { --hl-light: #0153ef; --hl-dark: #5b94fe; }
+#app-neuronook       { --hl-light: #a84527; --hl-dark: #e09078; }
+#app-sunhat          { --hl-light: #825d00; --hl-dark: #ffb701; }
+#app-rhoids          { --hl-light: #296f68; --hl-dark: #7acec6; }
+#app-nudge           { --hl-light: #b82f00; --hl-dark: #ff6c3a; }
+#app-tweetstreak     { --hl-light: #0b67a5; --hl-dark: #1d9bf0; }
+#app-words-of-winter { --hl-light: #7d6029; --hl-dark: #c9a45c; }
+#app-quotereaper     { --hl-light: #8638cf; --hl-dark: #b280e1; }
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .app-card { --hl: var(--hl-dark, var(--ink)); }
+}
+:root[data-theme="dark"] .app-card { --hl: var(--hl-dark, var(--ink)); }
+
+@supports (color: color-mix(in srgb, red 50%, transparent)) {
+  .app-card { --spot: color-mix(in srgb, var(--hl) 14%, transparent); }
 }
 
 /* Soft cursor spotlight overlay */
@@ -443,7 +465,7 @@ h1 {
   position: absolute;
   inset: 0;
   border-radius: 0.55rem;
-  background: radial-gradient(220px circle at var(--mx) var(--my), var(--glow), transparent 70%);
+  background: radial-gradient(220px circle at var(--mx) var(--my), var(--spot), transparent 70%);
   opacity: 0;
   pointer-events: none;
   transition: opacity 200ms ease;
@@ -452,8 +474,8 @@ h1 {
 .app-card:hover,
 .app-card.is-dock-active {
   transform: translateY(-2px);
-  border-color: var(--ink);
-  box-shadow: 0 5px 0 var(--ink), var(--shadow);
+  border-color: var(--hl);
+  box-shadow: 0 5px 0 var(--hl), var(--shadow);
 }
 .app-card:hover::before,
 .app-card.is-dock-active::before {
@@ -461,7 +483,7 @@ h1 {
 }
 .app-card:active {
   transform: translateY(3px) !important;
-  box-shadow: 0 0 0 var(--ink);
+  box-shadow: 0 0 0 var(--hl);
   transition-duration: 80ms;
 }
 
@@ -478,14 +500,6 @@ h1 {
   margin-bottom: 0.9rem;
   border-left: 4px solid var(--accent);
   padding: 1.1rem 1.15rem;
-}
-.app-card--featured:hover,
-.app-card--featured.is-dock-active {
-  border-color: var(--accent);
-  box-shadow: 0 5px 0 var(--accent), var(--shadow);
-}
-.app-card--featured:active {
-  box-shadow: 0 0 0 var(--accent);
 }
 
 .app-card--wide {
@@ -578,7 +592,7 @@ h1 {
 .app-card:hover .app-card__primary,
 .app-card.is-dock-active .app-card__primary,
 .app-card__primary:focus-visible {
-  color: var(--accent);
+  color: var(--hl);
 }
 .app-card__primary:focus-visible {
   outline: none;
@@ -601,19 +615,15 @@ h1 {
 }
 .app-card:hover .app-card__plat .arrow,
 .app-card.is-dock-active .app-card__plat .arrow {
-  color: var(--accent);
+  color: var(--hl);
   transform: translate(2px, -2px);
 }
 
 @supports selector(:has(*)) {
   .app-card:has(.app-card__primary:focus-visible) {
     transform: translateY(-2px);
-    border-color: var(--ink);
-    box-shadow: 0 5px 0 var(--ink), var(--shadow);
-  }
-  .app-card--featured:has(.app-card__primary:focus-visible) {
-    border-color: var(--accent);
-    box-shadow: 0 5px 0 var(--accent), var(--shadow);
+    border-color: var(--hl);
+    box-shadow: 0 5px 0 var(--hl), var(--shadow);
   }
   .app-card:has(.chip:hover),
   .app-card:has(.chip:focus-visible) {
