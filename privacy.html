@@ -16,23 +16,24 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Public+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600&family=Public+Sans:wght@400;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="css/reset.css">
     <link rel="stylesheet" href="css/ship.css">
   </head>
 
   <body>
-    <main class="container-left">
-        <nav>
-          <a href="index.html" aria-label="Back to homepage">&larr; back to main page</a>
-        </nav>
+    <div class="container-left">
+      <nav aria-label="Breadcrumb">
+        <a href="index.html" aria-label="Back to homepage">&larr; back to main page</a>
+      </nav>
 
+      <main>
         <h1>Privacy Overview</h1>
 
         <section aria-labelledby="data-heading">
           <h2 id="data-heading">Data Collection</h2>
-          <p>This page is static HTML and CSS. It has no analytics, cookies, trackers, or forms, and doesn't collect or store any personal data about visitors.</p>
+          <p>This site is static HTML and CSS, with lightweight inline JavaScript on the home page for theme switching, clipboard copy, local NYC time display, and motion effects. It has no analytics, cookies, local storage, trackers, or forms, and does not collect or store personal data about visitors.</p>
         </section>
 
         <section aria-labelledby="hosting-heading">
@@ -40,15 +41,21 @@
           <p>This site is hosted on <a href="https://pages.github.com/" target="_blank" rel="noopener">GitHub Pages</a>. GitHub may log standard web server access data, such as IP address and browser type, per <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub's Privacy Statement</a>.</p>
         </section>
 
-        <section aria-labelledby="links-heading">
-          <h2 id="links-heading">Outbound Links</h2>
-          <p>The links on the home page go to external sites, including GitHub, Twitter, LinkedIn, individual app pages, and the App Store. Each of those sites has its own privacy policy.</p>
+        <section aria-labelledby="fonts-heading">
+          <h2 id="fonts-heading">Fonts</h2>
+          <p>Both pages load Space Grotesk, Public Sans, and JetBrains Mono from <a href="https://fonts.google.com/" target="_blank" rel="noopener">Google Fonts</a> (<code>fonts.googleapis.com</code> and <code>fonts.gstatic.com</code>). When your browser fetches those font files, Google receives standard HTTP request data such as your IP address and user agent under <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google's Privacy Policy</a>.</p>
         </section>
 
-        <footer>
-          <p>Built with <a href="https://littlelink.io" target="_blank" rel="noopener">LittleLink.</a></p>
-        </footer>
-    </main>
+        <section aria-labelledby="links-heading">
+          <h2 id="links-heading">Outbound Links</h2>
+          <p>Links on the home page go to external sites, including GitHub, X (Twitter), LinkedIn, Instagram, TikTok, AlternativeTo, individual app pages, and the Apple App Store and Mac App Store. Each external site has its own privacy policy.</p>
+        </section>
+      </main>
+
+      <footer>
+        <p>Built with <a href="https://littlelink.io" target="_blank" rel="noopener">LittleLink</a>.</p>
+      </footer>
+    </div>
   </body>
 
 </html>
