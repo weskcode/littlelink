@@ -421,8 +421,6 @@ dialog.sheet {
 dialog.sheet.glass { position: fixed; }
 dialog.sheet.glass { background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 60%), var(--glass-solid); }
 dialog.sheet::backdrop { background: var(--scrim); }
-dialog.sheet[open] { animation: sheet-up 300ms var(--ease-out); }
-@keyframes sheet-up { from { transform: translateY(48px); opacity: 0; } to { transform: none; opacity: 1; } }
 .sheet__body { position: relative; z-index: 2; max-height: inherit; overflow-y: auto; overscroll-behavior: contain; border-radius: inherit; padding: 0.6rem 1.25rem 1.25rem; }
 .sheet__grabber { width: 2.25rem; height: 0.3rem; border-radius: 1rem; background: var(--glass-rule); margin: 0 auto 0.9rem; }
 .sheet__head { display: flex; gap: 0.9rem; align-items: center; padding-right: 2.5rem; }
@@ -497,10 +495,8 @@ dialog.sheet[open] { animation: sheet-up 300ms var(--ease-out); }
   :where(:root:not(.framed)) .app__label { font-size: 0.8125rem; }
   :where(:root:not(.framed)) .dock-wrap { position: static; margin-top: 0; padding: 2.5rem 0 0; }
   :where(:root:not(.framed)) dialog.sheet { width: 100%; max-width: 25rem; margin: auto; }
-  :where(:root:not(.framed)) dialog.sheet[open] { animation-name: sheet-pop; }
   :where(:root:not(.framed)) .sheet__grabber { visibility: hidden; height: 0.4rem; margin-bottom: 0.5rem; }
 }
-@keyframes sheet-pop { from { transform: scale(0.95); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (max-width: 22rem) {
   .screen { padding-left: 0.75rem; padding-right: 0.75rem; }
   .apps { padding: 0; gap: 1.2rem 0.3rem; }
@@ -517,13 +513,165 @@ dialog.sheet[open] { animation: sheet-up 300ms var(--ease-out); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  dialog.sheet[open] { animation: none; }
   .stack__slide { transition: none; transform: none !important; }
   .app img, .dock img, .sheet__primary { transition: none; }
   .app:active img, .dock a:active img, .app:hover img, .dock a:hover img, .sheet__primary:active { transform: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .glass, dialog.sheet.glass { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* =========================================================================
+   Motion: unlock, press, light, Smart Stack swipe, sheet zoom and drag.
+   Only transform and opacity animate.
+   ========================================================================= */
+:root {
+  /* Springs sampled from a damped oscillator: damping 0.86, response 0.42 s. */
+  --spring: linear(0, 0.036, 0.123, 0.235, 0.353, 0.469, 0.574, 0.666, 0.744, 0.808, 0.86, 0.901, 0.932, 0.955, 0.972, 0.985, 0.993, 0.998, 1.002, 1.004, 1.005, 1.005, 1.005, 1.004, 1.004, 1.003, 1.003, 1.002, 1);
+  --spring-bouncy: linear(0, 0.039, 0.133, 0.257, 0.391, 0.523, 0.642, 0.746, 0.832, 0.9, 0.951, 0.988, 1.013, 1.028, 1.036, 1.038, 1.037, 1.034, 1.029, 1.024, 1.019, 1.014, 1.01, 1.007, 1.004, 1.002, 1.001, 1, 0.999, 0.999, 1);
+}
+
+/* Unlock: the icons and the widget contents zoom in from the edges, like an iOS unlock.
+   The glass panels stay still: moving a blurred panel re-blurs it every frame and drops frames. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(.profile > *, .stack__slides, .apps li, .dock a) {
+    animation: unlock-in 600ms var(--spring) backwards;
+    animation-delay: calc(var(--i, 0) * 28ms);
+  }
+  .profile > * { --i: 0; --uy: -24px; }
+  .stack__slides { --i: 1; --uy: -14px; }
+  .apps li { --i: 2; --uy: -4px; }
+  .apps li:nth-child(n+5) { --i: 3; --uy: 8px; }
+  :is(.apps li, .dock a):nth-child(4n+1) { --ux: -20px; }
+  :is(.apps li, .dock a):nth-child(4n+2) { --ux: -7px; }
+  :is(.apps li, .dock a):nth-child(4n+3) { --ux: 7px; }
+  :is(.apps li, .dock a):nth-child(4n) { --ux: 20px; }
+  .dock a { --i: 4; --uy: 22px; }
+}
+@keyframes unlock-in { from { opacity: 0; transform: translate(var(--ux, 0), var(--uy, 0)) scale(1.14); } }
+
+/* Press: icons dim and shrink under the finger, then spring back on release. */
+.app, .dock a { position: relative; }
+.app::after, .dock a::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: min(100%, var(--icon));
+  aspect-ratio: 1;
+  border-radius: var(--radius-icon);
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%);
+  transition: opacity 360ms var(--ease-out), transform 460ms var(--spring-bouncy);
+}
+.app img, .dock img { transition: transform 460ms var(--spring-bouncy); }
+.app:active img, .dock a:active img { transform: scale(0.9); transition-duration: 120ms; transition-timing-function: var(--ease-out); }
+.app:active::after, .dock a:active::after { opacity: 0.28; transform: translateX(-50%) scale(0.9); transition-duration: 120ms; transition-timing-function: var(--ease-out); }
+/* The Smart Stack is one big button: it gives a little under the finger, like an iOS widget. */
+.stack { transition: transform 460ms var(--spring-bouncy); }
+.stack:has(.stack__slide:active) { transform: scale(0.97); transition-duration: 140ms; transition-timing-function: var(--ease-out); }
+
+/* Light: a specular light on interactive glass that follows the pointer and blooms under a press. */
+.glass__light {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+.glass__light i {
+  position: absolute;
+  left: -7rem;
+  top: -7rem;
+  width: 14rem;
+  height: 14rem;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.3) 45%, rgba(255, 255, 255, 0));
+  opacity: 0;
+  transition: opacity 420ms var(--ease-out);
+  will-change: transform;
+}
+.is-lit > .glass__light i { opacity: 0.7; }
+.is-pressed > .glass__light i { opacity: 1; transition-duration: 120ms; }
+@media (prefers-color-scheme: dark) {
+  .is-lit > .glass__light i { opacity: 0.22; }
+  .is-pressed > .glass__light i { opacity: 0.4; }
+}
+
+/* Smart Stack: swipe the Smart Stack up and down with scroll snap, like iOS. */
+.stack { padding: 0; }
+.stack__slides {
+  display: block;
+  height: var(--stack-h, auto);
+  overflow-y: auto;
+  overscroll-behavior-y: auto;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  border-radius: inherit;
+}
+.stack__slides::-webkit-scrollbar { display: none; }
+.stack__slide {
+  height: var(--stack-h, auto);
+  padding: 0.9rem 2.25rem 0.9rem 0.9rem;
+  border-radius: inherit;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  transition: none;
+}
+.stack__slide:not(.is-active) { opacity: 1; transform: none; visibility: visible; }
+.stack__slide:focus-visible { outline-offset: -3px; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* As a slide leaves, it sinks back and fades; the next one rises into place. */
+    .stack__slide > * { animation: stack-depth linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
+  }
+}
+@keyframes stack-depth {
+  0% { opacity: 0; transform: scale(0.88); }
+  35%, 65% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: scale(0.88); }
+}
+
+/* Sheet zoom: JavaScript runs the sheet open and close animations. */
+.zoom-ghost {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-icon);
+  object-fit: cover;
+  pointer-events: none;
+  transform-origin: 50% 50%;
+  background: none;
+  overflow: hidden;
+}
+.zoom-ghost::backdrop { display: none; }
+/* Re-blurring the backdrop at a new scale every frame halves the frame rate on a phone.
+   While the sheet moves, it drops the blur and doubles its tint, then the blur returns. */
+dialog.sheet.glass.is-moving {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 60%), linear-gradient(var(--glass-solid), var(--glass-solid)), var(--glass-solid);
+}
+
+/* Sheet drag: on phones, the whole sheet follows a finger down. Pinch zoom still works. */
+@media (max-width: 39.99rem) {
+  dialog.sheet, .sheet__body { touch-action: pinch-zoom; }
+  /* A sheet taller than the screen keeps its own scrolling. */
+  .sheet__body.is-scrollable { touch-action: pan-y pinch-zoom; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app:active img, .dock a:active img, .stack:has(.stack__slide:active) { transform: none; }
+  .app:active::after, .dock a:active::after { transform: translateX(-50%); }
+  .app img, .dock img, .stack { transition: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass__light { display: none; }
 }
 
 /* Desktop phone

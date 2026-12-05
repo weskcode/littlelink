@@ -261,22 +261,264 @@
   tick();
   setInterval(tick, 30000);
 
+  const motionOK = () => !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const narrow = matchMedia('(max-width: 39.99rem)');
+  // A custom property returns its raw text even when the browser cannot parse linear(), so test it.
+  const springText = getComputedStyle(document.documentElement).getPropertyValue('--spring').trim();
+  const SPRING = springText && CSS.supports('animation-timing-function', springText) ? springText : 'ease-out';
+
+  // iOS Safari applies :active only when a touch listener exists.
+  document.addEventListener('touchstart', () => {}, { passive: true });
+
   // Sheets: a tap opens the app's sheet. Without dialog support, links work as plain links.
   if (typeof HTMLDialogElement === 'function') {
     let opener = null;
+    let openerIcon = null;
+    // Per open sheet: running animations, and how it closed.
+    let run = { sheet: null, anims: [], closing: false, dragged: false, dragClosed: false };
+
+    const scrim = (sheet, from, to, duration, easing) => {
+      try {
+        return sheet.animate([{ opacity: from }, { opacity: to }], { duration, easing, fill: 'both', pseudoElement: '::backdrop' });
+      } catch (err) { return null; }
+    };
+    const stopAnims = () => { run.anims.forEach((a) => a && a.cancel()); run.anims = []; };
+    const onScreen = (r) => r.width > 0 && r.bottom > 0 && r.top < innerHeight;
+
+    // The ghost is a copy of the icon in the top layer, above the sheet. It turns into the sheet as it grows.
+    const ghost = document.createElement('img');
+    ghost.className = 'zoom-ghost';
+    ghost.alt = '';
+    ghost.setAttribute('aria-hidden', 'true');
+    const canGhost = 'popover' in HTMLElement.prototype;
+    if (canGhost) { ghost.popover = 'manual'; document.body.append(ghost); }
+
+    // On the desktop phone the sheet also has its own scale (z) about a bottom origin (O).
+    // The sheet's translate (tx, ty) must put its center on the icon after that scale.
+    // With z = 1 and a center origin, this is the plain icon-to-sheet offset.
+    const geometry = (sheet, icon) => {
+      const s = sheet.getBoundingClientRect();
+      const i = icon.getBoundingClientRect();
+      const cs = getComputedStyle(sheet);
+      const z = parseFloat(cs.scale) || 1;
+      const [ox, oy] = cs.transformOrigin.split(' ').map(parseFloat);
+      const k = s.width / i.width;
+      const O = { x: s.left + z * ox, y: s.top + z * oy };
+      const sc = { x: s.left + s.width / 2, y: s.top + s.height / 2 };
+      const ic = { x: i.left + i.width / 2, y: i.top + i.height / 2 };
+      return {
+        s, i, k,
+        dx: ic.x - sc.x, dy: ic.y - sc.y,
+        tx: (ic.x - O.x - (sc.x - O.x) / k) / z,
+        ty: (ic.y - O.y - (sc.y - O.y) / k) / z
+      };
+    };
+    const placeGhost = (icon, g) => {
+      if (!canGhost) return null;
+      ghost.src = icon.currentSrc || icon.src;
+      Object.assign(ghost.style, { left: g.i.left + 'px', top: g.i.top + 'px', width: g.i.width + 'px', height: g.i.height + 'px' });
+      if (!ghost.matches(':popover-open')) ghost.showPopover();
+      return ghost;
+    };
+    const hideGhost = () => { if (canGhost && ghost.matches(':popover-open')) ghost.hidePopover(); };
+
+    const openSheet = (a, sheet) => {
+      opener = a;
+      openerIcon = a.querySelector('img');
+      run = { sheet, anims: [], closing: false, dragged: false, dragClosed: false };
+      sheet.showModal();
+      if (!motionOK() || !openerIcon || !onScreen(openerIcon.getBoundingClientRect())) {
+        run.anims = [sheet.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' }), scrim(sheet, 0, 1, 200, 'ease-out')];
+        return;
+      }
+      try {
+      const g = geometry(sheet, openerIcon);
+      const gh = placeGhost(openerIcon, g);
+      openerIcon.style.visibility = 'hidden';
+      sheet.classList.add('is-moving');
+      const opts = { duration: 560, easing: SPRING, fill: 'both' };
+      run.anims = [
+        sheet.animate([
+          { transform: `translate(${g.tx}px, ${g.ty}px) scale(${1 / g.k})`, opacity: 0 },
+          { opacity: 0, offset: 0.08 },
+          { opacity: 1, offset: 0.4 },
+          { transform: 'none', opacity: 1 }
+        ], opts),
+        scrim(sheet, 0, 1, 320, 'ease-out'),
+        gh && gh.animate([
+          { transform: 'none', opacity: 1 },
+          { opacity: 1, offset: 0.12 },
+          { opacity: 0, offset: 0.42 },
+          { transform: `translate(${-g.dx}px, ${-g.dy}px) scale(${g.k})`, opacity: 0 }
+        ], opts)
+      ];
+      const done = run.anims[0];
+      done.finished.then(() => { if (!run.closing) { hideGhost(); sheet.classList.remove('is-moving'); } }, () => {});
+      } catch (err) {
+        // If the animation cannot run, show the plain sheet rather than a half-hidden page.
+        stopAnims();
+        hideGhost();
+        sheet.classList.remove('is-moving');
+        openerIcon.style.visibility = '';
+      }
+    };
+
+    // Every close path runs through here: the close button, Escape, a tap on the scrim.
+    const requestClose = (sheet) => {
+      if (!sheet.open || run.closing) return;
+      run.closing = true;
+      const opening = run.anims[0] && run.anims[0].playState === 'running';
+      // Interrupted while opening: play the same motion backwards from where it is.
+      if (opening && run.anims.length === 3 && run.anims[2]) {
+        sheet.classList.add('is-moving');
+        run.anims.forEach((a) => a && a.reverse());
+        run.anims[0].finished.then(() => sheet.close(), () => {});
+        return;
+      }
+      stopAnims();
+      const icon = openerIcon;
+      if (!motionOK() || !icon || !onScreen(icon.getBoundingClientRect())) {
+        run.anims = [sheet.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'ease-in', fill: 'forwards' }), scrim(sheet, 1, 0, 160, 'ease-in')];
+        run.anims[0].finished.then(() => sheet.close(), () => {});
+        return;
+      }
+      try {
+      const g = geometry(sheet, icon);
+      const gh = placeGhost(icon, g);
+      sheet.classList.add('is-moving');
+      const opts = { duration: 440, easing: SPRING, fill: 'forwards' };
+      run.anims = [
+        sheet.animate([
+          { transform: 'none', opacity: 1 },
+          { opacity: 1, offset: 0.35 },
+          { opacity: 0, offset: 0.7 },
+          { transform: `translate(${g.tx}px, ${g.ty}px) scale(${1 / g.k})`, opacity: 0 }
+        ], opts),
+        scrim(sheet, 1, 0, 300, 'ease-out'),
+        gh && gh.animate([
+          { transform: `translate(${-g.dx}px, ${-g.dy}px) scale(${g.k})`, opacity: 0 },
+          { opacity: 0, offset: 0.3 },
+          { opacity: 1, offset: 0.65 },
+          { transform: 'none', opacity: 1 }
+        ], opts)
+      ];
+      run.anims[0].finished.then(() => sheet.close(), () => {});
+      } catch (err) {
+        sheet.close(); // The close handler cleans up.
+      }
+    };
+
     document.querySelectorAll('[data-app]').forEach((a) => {
       const sheet = document.getElementById('sheet-' + a.dataset.app);
       if (!sheet) return;
       a.addEventListener('click', (e) => {
         e.preventDefault();
-        opener = a;
-        sheet.showModal();
+        openSheet(a, sheet);
       });
     });
     document.querySelectorAll('dialog.sheet').forEach((sheet) => {
-      sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.close(); });
-      sheet.addEventListener('close', () => { if (opener) opener.focus({ preventScroll: true }); });
+      sheet.addEventListener('click', (e) => {
+        if (run.dragged) { run.dragged = false; return; }
+        if (e.target !== sheet) return;
+        // A second click of a double-click lands on the scrim while the sheet is still icon-sized.
+        const opening = run.anims[0];
+        if (opening && opening.playState === 'running' && opening.currentTime < 250) return;
+        requestClose(sheet);
+      });
+      sheet.querySelector('form[method="dialog"]').addEventListener('submit', (e) => { e.preventDefault(); requestClose(sheet); });
+      sheet.addEventListener('cancel', (e) => { e.preventDefault(); requestClose(sheet); });
+      // Runs for every close, animated or not, so the page never keeps a hidden icon.
+      sheet.addEventListener('close', () => {
+        const fadeIcon = run.dragClosed || !run.closing;
+        stopAnims();
+        hideGhost();
+        sheet.style.transform = '';
+        sheet.classList.remove('is-moving');
+        if (openerIcon) {
+          openerIcon.style.visibility = '';
+          if (fadeIcon && motionOK()) openerIcon.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });
+        }
+        run.closing = false;
+        if (opener) opener.focus({ preventScroll: true });
+      });
+      addDrag(sheet);
     });
+
+    // Pull down to close, on phones only. The close button and Escape still work.
+    function addDrag(sheet) {
+      let y0 = 0, dy = 0, dragging = false, id = null, track = [], scrimDrag = null;
+      const rubber = (d) => -Math.min(24, Math.sqrt(d) * 3);
+      const reset = () => { dragging = false; id = null; track = []; };
+      const body = sheet.querySelector('.sheet__body');
+      sheet.addEventListener('pointerdown', (e) => {
+        run.dragged = false;
+        if (!narrow.matches || !e.isPrimary || e.button !== 0 || run.closing) return;
+        // A sheet taller than the screen scrolls; then only its grabber and header start a drag.
+        const scrolls = body.scrollHeight > body.clientHeight + 1;
+        body.classList.toggle('is-scrollable', scrolls);
+        if (scrolls && !e.target.closest('.sheet__grabber, .sheet__head')) return;
+        id = e.pointerId; y0 = e.clientY; dy = 0; track = [{ y: e.clientY, t: e.timeStamp }];
+      });
+      sheet.addEventListener('pointermove', (e) => {
+        if (e.pointerId !== id) return;
+        dy = e.clientY - y0;
+        track.push({ y: e.clientY, t: e.timeStamp });
+        if (track.length > 6) track.shift();
+        if (!dragging) {
+          if (Math.abs(dy) < 8) return;
+          if (run.closing) { reset(); return; }
+          dragging = true;
+          try { sheet.setPointerCapture(id); } catch (err) { /* synthetic pointer */ }
+          sheet.classList.add('is-moving');
+          // Cancel, not finish: finish would run the open animation's end handler mid-drag.
+          stopAnims();
+          hideGhost();
+          if (openerIcon) openerIcon.style.visibility = 'hidden';
+          scrimDrag = scrim(sheet, 1, 0, 1000, 'linear');
+          if (scrimDrag) scrimDrag.pause();
+        }
+        const y = dy > 0 ? dy : rubber(-dy);
+        sheet.style.transform = `translateY(${y}px)`;
+        if (scrimDrag) scrimDrag.currentTime = Math.min(1, Math.max(0, dy) / sheet.offsetHeight) * 1000;
+      });
+      const end = (e) => {
+        if (e.pointerId !== id) return;
+        if (!dragging) { reset(); return; }
+        if (!sheet.open) { sheet.style.transform = ''; if (scrimDrag) scrimDrag.cancel(); reset(); return; }
+        run.dragged = true;
+        const first = track[0], last = track[track.length - 1];
+        // px per ms; a finger that rested before release has no flick left.
+        const v = e.timeStamp - last.t > 100 ? 0 : (last.y - first.y) / Math.max(1, last.t - first.t);
+        const h = sheet.offsetHeight;
+        const from = sheet.style.transform;
+        sheet.style.transform = '';
+        if (!motionOK()) {
+          // Reduced motion: the sheet tracked the finger; the release does not animate.
+          if (scrimDrag) scrimDrag.cancel();
+          if (e.type !== 'pointercancel' && (dy > h * 0.3 || v > 0.5)) { run.closing = true; run.dragClosed = true; sheet.close(); }
+          else sheet.classList.remove('is-moving');
+        } else if (e.type !== 'pointercancel' && (dy > h * 0.3 || v > 0.5)) {
+          // Keep the finger's speed: a fast flick leaves fast.
+          const dist = h + 40 - Math.max(0, dy);
+          const duration = Math.max(160, Math.min(320, dist / Math.max(v, 1.2)));
+          run.closing = true;
+          run.dragClosed = true;
+          const a = sheet.animate([{ transform: from }, { transform: `translateY(${h + 40}px)` }], { duration, easing: 'cubic-bezier(0.25, 0.8, 0.4, 1)', fill: 'forwards' });
+          const s = scrimDrag;
+          if (s) { s.playbackRate = 1000 / duration; s.play(); }
+          run.anims = [a, s];
+          a.finished.then(() => sheet.close(), () => {});
+        } else {
+          const back = sheet.animate([{ transform: from }, { transform: 'none' }], { duration: 480, easing: SPRING });
+          if (scrimDrag) { scrimDrag.reverse(); }
+          run.anims = [back, scrimDrag];
+          back.finished.then(() => { if (!dragging) sheet.classList.remove('is-moving'); }, () => {});
+        }
+        reset();
+      };
+      sheet.addEventListener('pointerup', end);
+      sheet.addEventListener('pointercancel', end);
+    }
   }
 
   // Copy email
@@ -306,19 +548,55 @@
   let advances = 0;
   const maxAdvances = slides.length * 2;
 
-  const show = (i) => {
+  const scroller = stack.querySelector('.stack__slides');
+  const mark = (i) => {
     index = (i + slides.length) % slides.length;
+    const hadFocus = slides.some((s) => s.contains(document.activeElement));
     slides.forEach((s, n) => {
       const on = n === index;
       s.classList.toggle('is-active', on);
       s.inert = !on;
     });
+    if (hadFocus) slides[index].focus({ preventScroll: true });
     dots.forEach((d, n) => d.setAttribute('aria-current', n === index ? 'true' : 'false'));
   };
+  let autoScroll = false;
+  const show = (i) => {
+    mark(i);
+    autoScroll = true;
+    scroller.scrollTo({ top: index * scroller.clientHeight, behavior: motionOK() ? 'smooth' : 'instant' });
+  };
+  // Every slide takes the height of the tallest one, so each swipe moves one whole slide.
+  const fit = () => {
+    stack.style.removeProperty('--stack-h');
+    // offsetHeight ignores transforms, such as the unlock scale still running on first load.
+    const h = Math.max(...slides.map((s) => s.offsetHeight));
+    stack.style.setProperty('--stack-h', h + 'px');
+    scroller.scrollTop = index * h;
+  };
+  fit();
+  // Web fonts swap in after first paint and change text height, not width.
+  if (document.fonts) document.fonts.ready.then(fit);
+  let lastW = stack.offsetWidth;
+  new ResizeObserver(() => { if (stack.offsetWidth !== lastW) { lastW = stack.offsetWidth; fit(); } }).observe(stack);
+  // A swipe picks the slide; the dots and the tab order follow it.
+  let settle = null;
+  scroller.addEventListener('scroll', () => {
+    clearTimeout(settle);
+    settle = setTimeout(() => {
+      const i = Math.round(scroller.scrollTop / scroller.clientHeight);
+      // Once a person swipes, the stack stops rotating for good, the same as a dot tap.
+      if (!autoScroll && i !== index) { stopped = true; clearTimeout(timer); }
+      autoScroll = false;
+      if (i !== index) mark(i);
+    }, 90);
+  }, { passive: true });
   const schedule = () => {
     clearTimeout(timer);
     if (stopped || paused || document.hidden) return;
     timer = setTimeout(() => {
+      // Never move the stack behind an open sheet: its slide may be the sheet's opener.
+      if (document.querySelector('dialog.sheet[open]')) { schedule(); return; }
       show(index + 1);
       advances += 1;
       if (advances >= maxAdvances) stopped = true;
@@ -332,8 +610,34 @@
   stack.addEventListener('focusin', () => { paused = true; clearTimeout(timer); });
   stack.addEventListener('focusout', () => { paused = false; schedule(); });
   document.addEventListener('visibilitychange', schedule);
-  show(0);
+  mark(0);
   schedule();
+
+  // Specular light on the interactive glass: it follows the pointer and blooms under a press.
+  // It tracks the input directly, so it stays on with reduced motion. CSS hides it with reduced transparency.
+  document.querySelectorAll('.stack, .dock').forEach((el) => {
+    const wrap = document.createElement('span');
+    wrap.className = 'glass__light';
+    wrap.setAttribute('aria-hidden', 'true');
+    const dot = document.createElement('i');
+    wrap.append(dot);
+    el.append(wrap);
+    let raf = 0, x = 0, y = 0;
+    const move = (e) => {
+      const r = el.getBoundingClientRect();
+      const unscale = el.offsetWidth / r.width || 1;
+      x = (e.clientX - r.left) * unscale;
+      y = (e.clientY - r.top) * unscale;
+      if (!raf) raf = requestAnimationFrame(() => { raf = 0; dot.style.transform = `translate3d(${x}px, ${y}px, 0)`; });
+    };
+    el.addEventListener('pointerenter', (e) => { move(e); el.classList.add('is-lit'); });
+    el.addEventListener('pointermove', move, { passive: true });
+    el.addEventListener('pointerleave', () => el.classList.remove('is-lit', 'is-pressed'));
+    el.addEventListener('pointerdown', (e) => { move(e); el.classList.add('is-lit', 'is-pressed'); });
+    const up = (e) => { el.classList.remove('is-pressed'); if (e.pointerType !== 'mouse') el.classList.remove('is-lit'); };
+    el.addEventListener('pointerup', up);
+    el.addEventListener('pointercancel', up);
+  });
 
   // Desktop phone: it turns toward the pointer, and faces you flat when the pointer is on it
   // or a sheet is open. No tilt with reduced motion.
