@@ -35,8 +35,8 @@ a { -webkit-touch-callout: none; }
   --icon: 3.75rem;
   --radius-icon: 26%;
   --icon-shadow: 0 3px 8px rgba(0, 0, 0, 0.22);
-  /* Continuous superellipse (n=4.4) matching Apple iOS squircle corners without sharp circular kinks. */
-  --squircle: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50,0 C97.2,0 100,2.8 100,50 C100,97.2 97.2,100 50,100 C2.8,100 0,97.2 0,50 C0,2.8 2.8,0 50,0Z'/></svg>");
+  /* iOS 26 icon mask: flat sides and continuous corners (Apple's UIBezierPath construction), radius 16.5/64 = 25.8% of the icon. */
+  --squircle: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M39.41,0H60.59C71.94,0 77.61,0.57 82.73,1.69L83.72,1.93C90.39,4.36 95.64,9.61 98.07,16.28L98.31,17.27C99.43,22.39 100,28.06 100,39.41V60.59C100,71.94 99.43,77.61 98.31,82.73L98.07,83.72C95.64,90.39 90.39,95.64 83.72,98.07L82.73,98.31C77.61,99.43 71.94,100 60.59,100H39.41C28.06,100 22.39,99.43 17.27,98.31L16.28,98.07C9.61,95.64 4.36,90.39 1.93,83.72L1.69,82.73C0.57,77.61 0,71.94 0,60.59V39.41C0,28.06 0.57,22.39 1.69,17.27L1.93,16.28C4.36,9.61 9.61,4.36 16.28,1.93L17.27,1.69C22.39,0.57 28.06,0 39.41,0Z'/></svg>");
   --on-hl: #ffffff;
 
   /* Pre-baked 80x80 2-bit indexed PNG grain tiles (shared IDAT compresses to ~2 KB gzip, zero CPU SVG filter cost). */
