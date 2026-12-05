@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
 <title>Wes Keetch</title>
-<link rel="icon" type="image/png" href="images/avatar.png">
+<link rel="icon" type="image/png" href="images/favicon.png">
 
 <meta name="description" content="Wes Keetch — developer in NYC building focused apps: CheatSheet, NeuroNook, RHOIDS, Nudge, SunHat, TweetStreak, Words of Winter, and QuoteReaper.">
 <link rel="canonical" href="https://weskcode.github.io/littlelink/">
@@ -36,19 +36,27 @@
     // Large screens show the home screen inside a phone. The phone scales to fit the window.
     var root = document.documentElement;
     var big = matchMedia('(min-width: 64rem) and (min-height: 44rem) and (hover: hover) and (pointer: fine)');
+    var lastFramed = null;
     var fit = function () {
-      root.classList.toggle('framed', big.matches);
-      var colors = big.matches ? stageBars : walls[wall];
-      bars[0].content = colors[0];
-      bars[1].content = colors[1];
-      if (!big.matches) return;
+      var framed = big.matches;
+      if (framed !== lastFramed) {
+        lastFramed = framed;
+        root.classList.toggle('framed', framed);
+        var colors = framed ? stageBars : walls[wall];
+        bars[0].content = colors[0];
+        bars[1].content = colors[1];
+      }
+      if (!framed) return;
       var z = Math.min(1, (innerHeight - 72) / 886, (innerWidth - 72) / 430);
       root.style.setProperty('--z', z);
       // Sheets slide up from the bottom edge of the phone screen.
       root.style.setProperty('--sheet-mb', ((innerHeight - 876 * z) / 2 + 20 * z) + 'px');
     };
     fit();
-    addEventListener('resize', fit);
+    var rf = 0;
+    addEventListener('resize', function () {
+      if (!rf) rf = requestAnimationFrame(function () { rf = 0; fit(); });
+    });
   })();
 </script>
 
@@ -59,7 +67,6 @@
 <meta property="og:image" content="https://weskcode.github.io/littlelink/images/avatar@2x.png">
 <meta name="twitter:card" content="summary">
 
-<link rel="stylesheet" href="css/reset.css">
 <link rel="stylesheet" href="css/ship.css">
 </head>
 <body>
@@ -68,6 +75,7 @@
 <span class="device__btn device__btn--up" aria-hidden="true"></span>
 <span class="device__btn device__btn--down" aria-hidden="true"></span>
 <span class="device__btn device__btn--side" aria-hidden="true"></span>
+<span class="device__glare" aria-hidden="true"></span>
 <div class="screen">
   <div class="status" aria-hidden="true">
     <span class="status__time" id="status-time"></span>
@@ -79,7 +87,7 @@
     </span>
   </div>
   <header class="glass widget profile">
-    <img class="profile__avatar" src="images/avatar.png" srcset="images/avatar@2x.png 2x" alt="Wes Keetch" width="68" height="68" fetchpriority="high">
+    <img class="profile__avatar" src="images/avatar.webp" srcset="images/avatar@2x.webp 2x" alt="Wes Keetch" width="68" height="68" fetchpriority="high">
     <h1>Wes Keetch</h1>
     <p class="profile__time" id="nyc-clock">NYC</p>
     <p class="profile__tag">Shippin&rsquo; hard or hardly shippin&rsquo;</p>
@@ -89,7 +97,7 @@
     <section class="glass widget stack" id="stack" aria-roledescription="carousel" aria-label="Mac apps">
       <div class="stack__slides">
         <a class="stack__slide is-active" data-app="cheatsheet" href="https://apps.apple.com/us/app/liquid-glass-notes-cheatsheet/id6784109231" aria-roledescription="slide">
-          <img src="images/apps/cheatsheet.png" alt="" width="58" height="58">
+          <img src="images/apps/cheatsheet.webp" alt="" width="58" height="58" decoding="async">
           <div>
             <p class="stack__eyebrow">Latest ship &middot; Mac</p>
             <p class="stack__name">CheatSheet</p>
@@ -97,7 +105,7 @@
           </div>
         </a>
         <a class="stack__slide" data-app="nudge" href="https://github.com/weskcode/nudge" aria-roledescription="slide">
-          <img src="images/apps/nudge.png" alt="" width="58" height="58">
+          <img src="images/apps/nudge.webp" alt="" width="58" height="58" decoding="async">
           <div>
             <p class="stack__eyebrow">Mac app &middot; Menu bar</p>
             <p class="stack__name">Nudge</p>
@@ -113,23 +121,23 @@
 
     <h2 class="sr-only">Apps</h2>
     <ul class="apps">
-      <li><a class="app" data-app="cheatsheet" href="https://apps.apple.com/us/app/liquid-glass-notes-cheatsheet/id6784109231"><img src="images/apps/cheatsheet.png" alt="" width="64" height="64"><span class="app__label"><span class="app__new"></span>CheatSheet<span class="sr-only">, latest ship</span></span></a></li>
-      <li><a class="app" data-app="neuronook" href="https://apps.apple.com/us/app/neuronook/id6745560129"><img src="images/apps/neuronook.png" alt="" width="64" height="64"><span class="app__label">NeuroNook</span></a></li>
-      <li><a class="app" data-app="sunhat" href="https://sunhat.apphq.online/"><img src="images/apps/sunhat.png" alt="" width="64" height="64"><span class="app__label">SunHat</span></a></li>
-      <li><a class="app" data-app="rhoids" href="https://apps.apple.com/us/app/toilet-health-timer-rhoids/id6772689484"><img src="images/apps/rhoids.png" alt="" width="64" height="64"><span class="app__label">RHOIDS</span></a></li>
-      <li><a class="app" data-app="nudge" href="https://github.com/weskcode/nudge"><img src="images/apps/nudge.png" alt="" width="64" height="64"><span class="app__label">Nudge</span></a></li>
-      <li><a class="app" data-app="tweetstreak" href="https://tweetstreak.apphq.online/"><img src="images/apps/tweetstreak.png" alt="" width="64" height="64"><span class="app__label">TweetStreak</span></a></li>
-      <li><a class="app" data-app="words-of-winter" href="https://words-of-winter.apphq.online/"><img src="images/apps/words-of-winter.png" alt="" width="64" height="64"><span class="app__label">Words of Winter</span></a></li>
-      <li><a class="app" data-app="quotereaper" href="https://quotereaper.apphq.online/"><img src="images/apps/quotereaper.png" alt="" width="64" height="64"><span class="app__label">QuoteReaper</span></a></li>
+      <li><a class="app" data-app="cheatsheet" href="https://apps.apple.com/us/app/liquid-glass-notes-cheatsheet/id6784109231"><img src="images/apps/cheatsheet.webp" alt="" width="64" height="64" decoding="async"><span class="app__label"><span class="app__new"></span>CheatSheet<span class="sr-only">, latest ship</span></span></a></li>
+      <li><a class="app" data-app="neuronook" href="https://apps.apple.com/us/app/neuronook/id6745560129"><img src="images/apps/neuronook.webp" alt="" width="64" height="64" decoding="async"><span class="app__label">NeuroNook</span></a></li>
+      <li><a class="app" data-app="sunhat" href="https://sunhat.apphq.online/"><img src="images/apps/sunhat.webp" alt="" width="64" height="64" decoding="async"><span class="app__label">SunHat</span></a></li>
+      <li><a class="app" data-app="rhoids" href="https://apps.apple.com/us/app/toilet-health-timer-rhoids/id6772689484"><img src="images/apps/rhoids.webp" alt="" width="64" height="64" decoding="async"><span class="app__label">RHOIDS</span></a></li>
+      <li><a class="app" data-app="nudge" href="https://github.com/weskcode/nudge"><img src="images/apps/nudge.webp" alt="" width="64" height="64" decoding="async"><span class="app__label">Nudge</span></a></li>
+      <li><a class="app" data-app="tweetstreak" href="https://tweetstreak.apphq.online/"><img src="images/apps/tweetstreak.webp" alt="" width="64" height="64" decoding="async"><span class="app__label">TweetStreak</span></a></li>
+      <li><a class="app" data-app="words-of-winter" href="https://words-of-winter.apphq.online/"><img src="images/apps/words-of-winter.webp" alt="" width="64" height="64" decoding="async"><span class="app__label">Words of Winter</span></a></li>
+      <li><a class="app" data-app="quotereaper" href="https://quotereaper.apphq.online/"><img src="images/apps/quotereaper.webp" alt="" width="64" height="64" decoding="async"><span class="app__label">QuoteReaper</span></a></li>
     </ul>
   </main>
 
   <div class="dock-wrap">
     <nav class="glass dock" aria-label="Connect">
-      <a href="https://github.com/weskcode" target="_blank" rel="noopener" aria-label="GitHub"><img src="images/social/github.svg" alt="" width="64" height="64"></a>
-      <a href="https://x.com/weskcode" target="_blank" rel="noopener" aria-label="Twitter"><img src="images/social/x.svg" alt="" width="64" height="64"></a>
-      <a href="https://www.linkedin.com/in/wesley-keetch/" target="_blank" rel="noopener" aria-label="LinkedIn"><img src="images/social/linkedin.svg" alt="" width="64" height="64"></a>
-      <a href="mailto:wesleyk@duck.com" data-app="mail" aria-label="Email"><img src="images/social/mail.svg" alt="" width="64" height="64"></a>
+      <a href="https://github.com/weskcode" target="_blank" rel="noopener" aria-label="GitHub"><img src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%232d333b'/><stop offset='1' stop-color='%230d1117'/></linearGradient></defs><rect width='120' height='120' fill='url(%23g)'/><path fill='%23fff' transform='translate(27 27) scale(2.75)' d='M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12'/></svg>" alt="" width="64" height="64"></a>
+      <a href="https://x.com/weskcode" target="_blank" rel="noopener" aria-label="Twitter"><img src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><rect width='120' height='120' fill='%230f0f0f'/><path fill='%23fff' transform='translate(33 33) scale(2.25)' d='M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z'/></svg>" alt="" width="64" height="64"></a>
+      <a href="https://www.linkedin.com/in/wesley-keetch/" target="_blank" rel="noopener" aria-label="LinkedIn"><img src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><rect width='120' height='120' fill='%230a66c2'/><g fill='%23fff'><circle cx='37' cy='35' r='8.5'/><rect x='30' y='50' width='14' height='42' rx='1.5'/><path d='M52 50h13v6.5c3-5 8.6-8 16-8 12.4 0 18 7.8 18 21.5V92H85V72c0-6.6-2.3-10.6-8.3-10.6-6.2 0-10.7 4.4-10.7 11.4V92H52z'/></g></svg>" alt="" width="64" height="64"></a>
+      <a href="mailto:wesleyk@duck.com" data-app="mail" aria-label="Email"><img src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%234fb3ff'/><stop offset='1' stop-color='%231468f0'/></linearGradient></defs><rect width='120' height='120' fill='url(%23g)'/><rect x='22' y='36' width='76' height='50' rx='7' fill='%23fff'/><path d='M25 40l35 27 35-27' fill='none' stroke='%232f86f8' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/></svg>" alt="" width="64" height="64"></a>
     </nav>
   </div>
 </div>
@@ -141,7 +149,7 @@
 <dialog class="glass sheet" id="sheet-cheatsheet" aria-labelledby="t-cheatsheet"><div class="sheet__body">
   <div class="sheet__grabber" aria-hidden="true"></div>
   <form method="dialog"><button class="sheet__close" aria-label="Close">&times;</button></form>
-  <div class="sheet__head"><img src="images/apps/cheatsheet.png" alt="" width="72" height="72"><div><h2 id="t-cheatsheet" tabindex="-1" autofocus>CheatSheet</h2><p class="sheet__plat">macOS &middot; iOS &middot; Latest ship</p></div></div>
+  <div class="sheet__head"><img src="images/apps/cheatsheet.webp" alt="" width="72" height="72" decoding="async"><div><h2 id="t-cheatsheet" tabindex="-1" autofocus>CheatSheet</h2><p class="sheet__plat">macOS &middot; iOS &middot; Latest ship</p></div></div>
   <p class="sheet__desc">Keep one note pinned for commands, snippets, and checklists. No accounts, no cloud.</p>
   <a class="sheet__primary" href="https://apps.apple.com/us/app/liquid-glass-notes-cheatsheet/id6784109231" target="_blank" rel="noopener">View on the Mac App Store</a>
   <ul class="sheet__links">
@@ -154,7 +162,7 @@
 <dialog class="glass sheet" id="sheet-neuronook" aria-labelledby="t-neuronook"><div class="sheet__body">
   <div class="sheet__grabber" aria-hidden="true"></div>
   <form method="dialog"><button class="sheet__close" aria-label="Close">&times;</button></form>
-  <div class="sheet__head"><img src="images/apps/neuronook.png" alt="" width="72" height="72"><div><h2 id="t-neuronook" tabindex="-1" autofocus>NeuroNook</h2><p class="sheet__plat">iOS</p></div></div>
+  <div class="sheet__head"><img src="images/apps/neuronook.webp" alt="" width="72" height="72" decoding="async"><div><h2 id="t-neuronook" tabindex="-1" autofocus>NeuroNook</h2><p class="sheet__plat">iOS</p></div></div>
   <p class="sheet__desc">Private mood journal and ADHD-friendly check-in app.</p>
   <a class="sheet__primary" href="https://apps.apple.com/us/app/neuronook/id6745560129" target="_blank" rel="noopener">View on the App Store</a>
   <ul class="sheet__links">
@@ -168,7 +176,7 @@
 <dialog class="glass sheet" id="sheet-sunhat" aria-labelledby="t-sunhat"><div class="sheet__body">
   <div class="sheet__grabber" aria-hidden="true"></div>
   <form method="dialog"><button class="sheet__close" aria-label="Close">&times;</button></form>
-  <div class="sheet__head"><img src="images/apps/sunhat.png" alt="" width="72" height="72"><div><h2 id="t-sunhat" tabindex="-1" autofocus>SunHat</h2><p class="sheet__plat">iOS</p></div></div>
+  <div class="sheet__head"><img src="images/apps/sunhat.webp" alt="" width="72" height="72" decoding="async"><div><h2 id="t-sunhat" tabindex="-1" autofocus>SunHat</h2><p class="sheet__plat">iOS</p></div></div>
   <p class="sheet__desc">Smart weather-triggered reminders based on live forecasts.</p>
   <a class="sheet__primary" href="https://sunhat.apphq.online/" target="_blank" rel="noopener">Visit the website</a>
   <ul class="sheet__links">
@@ -179,7 +187,7 @@
 <dialog class="glass sheet" id="sheet-rhoids" aria-labelledby="t-rhoids"><div class="sheet__body">
   <div class="sheet__grabber" aria-hidden="true"></div>
   <form method="dialog"><button class="sheet__close" aria-label="Close">&times;</button></form>
-  <div class="sheet__head"><img src="images/apps/rhoids.png" alt="" width="72" height="72"><div><h2 id="t-rhoids" tabindex="-1" autofocus>RHOIDS</h2><p class="sheet__plat">iOS &middot; Watch</p></div></div>
+  <div class="sheet__head"><img src="images/apps/rhoids.webp" alt="" width="72" height="72" decoding="async"><div><h2 id="t-rhoids" tabindex="-1" autofocus>RHOIDS</h2><p class="sheet__plat">iOS &middot; Watch</p></div></div>
   <p class="sheet__desc">Privacy-first bathroom timer for iPhone and Apple Watch.</p>
   <a class="sheet__primary" href="https://apps.apple.com/us/app/toilet-health-timer-rhoids/id6772689484" target="_blank" rel="noopener">View on the App Store</a>
   <ul class="sheet__links">
@@ -194,7 +202,7 @@
 <dialog class="glass sheet" id="sheet-nudge" aria-labelledby="t-nudge"><div class="sheet__body">
   <div class="sheet__grabber" aria-hidden="true"></div>
   <form method="dialog"><button class="sheet__close" aria-label="Close">&times;</button></form>
-  <div class="sheet__head"><img src="images/apps/nudge.png" alt="" width="72" height="72"><div><h2 id="t-nudge" tabindex="-1" autofocus>Nudge</h2><p class="sheet__plat">macOS &middot; Windows &middot; Linux</p></div></div>
+  <div class="sheet__head"><img src="images/apps/nudge.webp" alt="" width="72" height="72" decoding="async"><div><h2 id="t-nudge" tabindex="-1" autofocus>Nudge</h2><p class="sheet__plat">macOS &middot; Windows &middot; Linux</p></div></div>
   <p class="sheet__desc">Menu bar app for gentle fullscreen break reminders.</p>
   <a class="sheet__primary" href="https://github.com/weskcode/nudge" target="_blank" rel="noopener">View on GitHub</a>
   <ul class="sheet__links">
@@ -206,7 +214,7 @@
 <dialog class="glass sheet" id="sheet-tweetstreak" aria-labelledby="t-tweetstreak"><div class="sheet__body">
   <div class="sheet__grabber" aria-hidden="true"></div>
   <form method="dialog"><button class="sheet__close" aria-label="Close">&times;</button></form>
-  <div class="sheet__head"><img src="images/apps/tweetstreak.png" alt="" width="72" height="72"><div><h2 id="t-tweetstreak" tabindex="-1" autofocus>TweetStreak</h2><p class="sheet__plat">iOS</p></div></div>
+  <div class="sheet__head"><img src="images/apps/tweetstreak.webp" alt="" width="72" height="72" decoding="async"><div><h2 id="t-tweetstreak" tabindex="-1" autofocus>TweetStreak</h2><p class="sheet__plat">iOS</p></div></div>
   <p class="sheet__desc">Track daily posting goals with heatmaps and Home Screen widgets.</p>
   <a class="sheet__primary" href="https://tweetstreak.apphq.online/" target="_blank" rel="noopener">Visit the website</a>
   <ul class="sheet__links">
@@ -218,7 +226,7 @@
 <dialog class="glass sheet" id="sheet-words-of-winter" aria-labelledby="t-words-of-winter"><div class="sheet__body">
   <div class="sheet__grabber" aria-hidden="true"></div>
   <form method="dialog"><button class="sheet__close" aria-label="Close">&times;</button></form>
-  <div class="sheet__head"><img src="images/apps/words-of-winter.png" alt="" width="72" height="72"><div><h2 id="t-words-of-winter" tabindex="-1" autofocus>Words of Winter</h2><p class="sheet__plat">iOS</p></div></div>
+  <div class="sheet__head"><img src="images/apps/words-of-winter.webp" alt="" width="72" height="72" decoding="async"><div><h2 id="t-words-of-winter" tabindex="-1" autofocus>Words of Winter</h2><p class="sheet__plat">iOS</p></div></div>
   <p class="sheet__desc">Dark fantasy quote collection with daily quotes and trivia.</p>
   <a class="sheet__primary" href="https://words-of-winter.apphq.online/" target="_blank" rel="noopener">Visit the website</a>
 </div></dialog>
@@ -226,7 +234,7 @@
 <dialog class="glass sheet" id="sheet-quotereaper" aria-labelledby="t-quotereaper"><div class="sheet__body">
   <div class="sheet__grabber" aria-hidden="true"></div>
   <form method="dialog"><button class="sheet__close" aria-label="Close">&times;</button></form>
-  <div class="sheet__head"><img src="images/apps/quotereaper.png" alt="" width="72" height="72"><div><h2 id="t-quotereaper" tabindex="-1" autofocus>QuoteReaper</h2><p class="sheet__plat">iOS</p></div></div>
+  <div class="sheet__head"><img src="images/apps/quotereaper.webp" alt="" width="72" height="72" decoding="async"><div><h2 id="t-quotereaper" tabindex="-1" autofocus>QuoteReaper</h2><p class="sheet__plat">iOS</p></div></div>
   <p class="sheet__desc">Unofficial Red Rising companion with 213 quotes, daily widget, and trivia.</p>
   <a class="sheet__primary" href="https://quotereaper.apphq.online/" target="_blank" rel="noopener">Visit the website</a>
 </div></dialog>
@@ -234,7 +242,7 @@
 <dialog class="glass sheet" id="sheet-mail" aria-labelledby="t-mail"><div class="sheet__body">
   <div class="sheet__grabber" aria-hidden="true"></div>
   <form method="dialog"><button class="sheet__close" aria-label="Close">&times;</button></form>
-  <div class="sheet__head"><img src="images/social/mail.svg" alt="" width="72" height="72"><div><h2 id="t-mail" tabindex="-1" autofocus>Email</h2><p class="sheet__plat">wesleyk@duck.com</p></div></div>
+  <div class="sheet__head"><img src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%234fb3ff'/><stop offset='1' stop-color='%231468f0'/></linearGradient></defs><rect width='120' height='120' fill='url(%23g)'/><rect x='22' y='36' width='76' height='50' rx='7' fill='%23fff'/><path d='M25 40l35 27 35-27' fill='none' stroke='%232f86f8' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/></svg>" alt="" width="72" height="72" decoding="async"><div><h2 id="t-mail" tabindex="-1" autofocus>Email</h2><p class="sheet__plat">wesleyk@duck.com</p></div></div>
   <p class="sheet__desc">Questions, feedback, or a hello. I read everything.</p>
   <button class="sheet__primary" type="button" id="copy-email" data-email="wesleyk@duck.com">Copy address</button>
   <ul class="sheet__links">
@@ -247,23 +255,45 @@
 (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Live NYC time
+  // Live NYC time: aligned to minute boundaries and paused in hidden tabs.
   const clock = document.getElementById('nyc-clock');
   const fmt = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' });
   const statusTime = document.getElementById('status-time');
+  let clockTimer = 0;
+  let lastMin = -1;
   const tick = () => {
+    clearTimeout(clockTimer);
+    clockTimer = 0;
     const now = new Date();
-    clock.textContent = 'NYC · ' + fmt.format(now);
-    statusTime.textContent = (now.getHours() % 12 || 12) + ':' + String(now.getMinutes()).padStart(2, '0');
+    const min = now.getHours() * 60 + now.getMinutes();
+    if (min !== lastMin) {
+      lastMin = min;
+      clock.textContent = 'NYC · ' + fmt.format(now);
+      statusTime.textContent = (now.getHours() % 12 || 12) + ':' + String(now.getMinutes()).padStart(2, '0');
+    }
+    if (!document.hidden) {
+      const ms = 60000 - (now.getSeconds() * 1000 + now.getMilliseconds()) + 50;
+      clockTimer = setTimeout(tick, ms);
+    }
   };
   tick();
-  setInterval(tick, 30000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { clearTimeout(clockTimer); clockTimer = 0; }
+    else tick();
+  });
 
   const motionOK = () => !matchMedia('(prefers-reduced-motion: reduce)').matches;
   const narrow = matchMedia('(max-width: 39.99rem)');
-  // A custom property returns its raw text even when the browser cannot parse linear(), so test it.
-  const springText = getComputedStyle(document.documentElement).getPropertyValue('--spring').trim();
-  const SPRING = springText && CSS.supports('animation-timing-function', springText) ? springText : 'ease-out';
+  // Read --spring lazily on first sheet animation to avoid forcing style computation at page load.
+  let springCache = null;
+  const getSpring = () => {
+    if (springCache === null) {
+      const text = getComputedStyle(document.documentElement).getPropertyValue('--spring').trim();
+      springCache = text && CSS.supports('animation-timing-function', text) ? text : 'ease-out';
+    }
+    return springCache;
+  };
+  let onSheetState = () => {};
 
   // iOS Safari applies :active only when a touch listener exists.
   document.addEventListener('touchstart', () => {}, { passive: true });
@@ -325,6 +355,7 @@
       openerIcon = a.querySelector('img');
       run = { sheet, anims: [], closing: false, dragged: false, dragClosed: false };
       sheet.showModal();
+      onSheetState();
       if (!motionOK() || !openerIcon || !onScreen(openerIcon.getBoundingClientRect())) {
         run.anims = [sheet.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' }), scrim(sheet, 0, 1, 200, 'ease-out')];
         return;
@@ -334,7 +365,7 @@
       const gh = placeGhost(openerIcon, g);
       openerIcon.style.visibility = 'hidden';
       sheet.classList.add('is-moving');
-      const opts = { duration: 560, easing: SPRING, fill: 'both' };
+      const opts = { duration: 560, easing: getSpring(), fill: 'both' };
       run.anims = [
         sheet.animate([
           { transform: `translate(${g.tx}px, ${g.ty}px) scale(${1 / g.k})`, opacity: 0 },
@@ -384,7 +415,7 @@
       const g = geometry(sheet, icon);
       const gh = placeGhost(icon, g);
       sheet.classList.add('is-moving');
-      const opts = { duration: 440, easing: SPRING, fill: 'forwards' };
+      const opts = { duration: 440, easing: getSpring(), fill: 'forwards' };
       run.anims = [
         sheet.animate([
           { transform: 'none', opacity: 1 },
@@ -437,6 +468,7 @@
           if (fadeIcon && motionOK()) openerIcon.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });
         }
         run.closing = false;
+        onSheetState();
         if (opener) opener.focus({ preventScroll: true });
       });
       addDrag(sheet);
@@ -444,7 +476,7 @@
 
     // Pull down to close, on phones only. The close button and Escape still work.
     function addDrag(sheet) {
-      let y0 = 0, dy = 0, dragging = false, id = null, track = [], scrimDrag = null;
+      let y0 = 0, dy = 0, dragH = 0, dragging = false, id = null, track = [], scrimDrag = null;
       const rubber = (d) => -Math.min(24, Math.sqrt(d) * 3);
       const reset = () => { dragging = false; id = null; track = []; };
       const body = sheet.querySelector('.sheet__body');
@@ -466,6 +498,7 @@
           if (Math.abs(dy) < 8) return;
           if (run.closing) { reset(); return; }
           dragging = true;
+          dragH = sheet.offsetHeight || 1;
           try { sheet.setPointerCapture(id); } catch (err) { /* synthetic pointer */ }
           sheet.classList.add('is-moving');
           // Cancel, not finish: finish would run the open animation's end handler mid-drag.
@@ -477,7 +510,7 @@
         }
         const y = dy > 0 ? dy : rubber(-dy);
         sheet.style.transform = `translateY(${y}px)`;
-        if (scrimDrag) scrimDrag.currentTime = Math.min(1, Math.max(0, dy) / sheet.offsetHeight) * 1000;
+        if (scrimDrag) scrimDrag.currentTime = Math.min(1, Math.max(0, dy) / dragH) * 1000;
       });
       const end = (e) => {
         if (e.pointerId !== id) return;
@@ -487,7 +520,7 @@
         const first = track[0], last = track[track.length - 1];
         // px per ms; a finger that rested before release has no flick left.
         const v = e.timeStamp - last.t > 100 ? 0 : (last.y - first.y) / Math.max(1, last.t - first.t);
-        const h = sheet.offsetHeight;
+        const h = dragH;
         const from = sheet.style.transform;
         sheet.style.transform = '';
         if (!motionOK()) {
@@ -507,7 +540,7 @@
           run.anims = [a, s];
           a.finished.then(() => sheet.close(), () => {});
         } else {
-          const back = sheet.animate([{ transform: from }, { transform: 'none' }], { duration: 480, easing: SPRING });
+          const back = sheet.animate([{ transform: from }, { transform: 'none' }], { duration: 480, easing: getSpring() });
           if (scrimDrag) { scrimDrag.reverse(); }
           run.anims = [back, scrimDrag];
           back.finished.then(() => { if (!dragging) sheet.classList.remove('is-moving'); }, () => {});
@@ -565,18 +598,17 @@
     scroller.scrollTo({ top: index * scroller.clientHeight, behavior: motionOK() ? 'smooth' : 'instant' });
   };
   // Every slide takes the height of the tallest one, so each swipe moves one whole slide.
-  const fit = () => {
-    stack.style.removeProperty('--stack-h');
-    // offsetHeight ignores transforms, such as the unlock scale still running on first load.
+  let lastW = 0;
+  const fit = (reset) => {
+    if (reset) stack.style.removeProperty('--stack-h');
+    // Batch reads before writes to avoid back-to-back reflows.
+    lastW = stack.offsetWidth;
     const h = Math.max(...slides.map((s) => s.offsetHeight));
     stack.style.setProperty('--stack-h', h + 'px');
     scroller.scrollTop = index * h;
   };
-  fit();
-  // System fonts can settle after first paint and change text height, not width.
-  if (document.fonts) document.fonts.ready.then(fit);
-  let lastW = stack.offsetWidth;
-  new ResizeObserver(() => { if (stack.offsetWidth !== lastW) { lastW = stack.offsetWidth; fit(); } }).observe(stack);
+  fit(false);
+  new ResizeObserver(() => { if (stack.offsetWidth !== lastW) fit(true); }).observe(stack);
   // A swipe picks the slide; the dots and the tab order follow it.
   let settle = null;
   scroller.addEventListener('scroll', () => {
@@ -613,6 +645,8 @@
 
   // Specular light on the interactive glass: it follows the pointer and blooms under a press.
   // It tracks the input directly, so it stays on with reduced motion. CSS hides it with reduced transparency.
+  const screenEl = document.querySelector('.screen');
+  const device = document.querySelector('.device');
   document.querySelectorAll('.stack, .dock').forEach((el) => {
     const wrap = document.createElement('span');
     wrap.className = 'glass__light';
@@ -620,18 +654,26 @@
     const dot = document.createElement('i');
     wrap.append(dot);
     el.append(wrap);
-    let raf = 0, x = 0, y = 0;
+    let raf = 0, x = 0, y = 0, rect = null, unscale = 1;
+    const measure = () => {
+      rect = el.getBoundingClientRect();
+      unscale = rect.width ? el.offsetWidth / rect.width : 1;
+    };
+    const clearRect = () => { rect = null; };
     const move = (e) => {
-      const r = el.getBoundingClientRect();
-      const unscale = el.offsetWidth / r.width || 1;
-      x = (e.clientX - r.left) * unscale;
-      y = (e.clientY - r.top) * unscale;
+      if (!rect) measure();
+      x = (e.clientX - rect.left) * unscale;
+      y = (e.clientY - rect.top) * unscale;
       if (!raf) raf = requestAnimationFrame(() => { raf = 0; dot.style.transform = `translate3d(${x}px, ${y}px, 0)`; });
     };
-    el.addEventListener('pointerenter', (e) => { move(e); el.classList.add('is-lit'); });
+    addEventListener('resize', clearRect, { passive: true });
+    addEventListener('scroll', clearRect, { passive: true });
+    if (screenEl) screenEl.addEventListener('scroll', clearRect, { passive: true });
+    if (device) device.addEventListener('transitionend', (e) => { if (e.target === device) clearRect(); });
+    el.addEventListener('pointerenter', (e) => { measure(); move(e); el.classList.add('is-lit'); });
     el.addEventListener('pointermove', move, { passive: true });
-    el.addEventListener('pointerleave', () => el.classList.remove('is-lit', 'is-pressed'));
-    el.addEventListener('pointerdown', (e) => { move(e); el.classList.add('is-lit', 'is-pressed'); });
+    el.addEventListener('pointerleave', () => { clearRect(); el.classList.remove('is-lit', 'is-pressed'); });
+    el.addEventListener('pointerdown', (e) => { measure(); move(e); el.classList.add('is-lit', 'is-pressed'); });
     const up = (e) => { el.classList.remove('is-pressed'); if (e.pointerType !== 'mouse') el.classList.remove('is-lit'); };
     el.addEventListener('pointerup', up);
     el.addEventListener('pointercancel', up);
@@ -639,7 +681,6 @@
 
   // Desktop phone: it turns toward the pointer, and faces you flat when the pointer is on it
   // or a sheet is open. No tilt with reduced motion.
-  const device = document.querySelector('.device');
   let sheetOpen = false;
   let want = [0, 0];
   let shown = '';
@@ -655,15 +696,13 @@
     device.style.setProperty('--ty', y.toFixed(2));
   };
   const tilt = (x, y) => { want = [x, y]; if (!frame) frame = requestAnimationFrame(apply); };
-  document.querySelectorAll('dialog.sheet').forEach((sheet) => {
-    new MutationObserver(() => { sheetOpen = !!document.querySelector('dialog.sheet[open]'); tilt(0, 0); }).observe(sheet, { attributes: true, attributeFilter: ['open'] });
-  });
+  onSheetState = () => { sheetOpen = !!document.querySelector('dialog.sheet[open]'); tilt(0, 0); };
   if (!reduced) {
     document.addEventListener('pointermove', (e) => {
       if (e.pointerType !== 'mouse' || !document.documentElement.classList.contains('framed')) return;
       if (device.contains(e.target) || e.target.closest('.site-footer')) { tilt(0, 0); return; }
       tilt((e.clientX / innerWidth - 0.5) * 2, (e.clientY / innerHeight - 0.5) * 2);
-    });
+    }, { passive: true });
     document.documentElement.addEventListener('mouseleave', () => tilt(0, 0));
   }
 })();
