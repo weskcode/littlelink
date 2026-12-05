@@ -491,14 +491,14 @@ dialog.sheet[open] { animation: sheet-up 300ms var(--ease-out); }
    so a tall window has no empty gap above the dock.
    ------------------------------------------------------------------ */
 @media (min-width: 40rem) {
-  :root:not(.framed) { --icon: 4.75rem; }
-  :root:not(.framed) .screen { max-width: 32rem; padding: 3.5rem 1.5rem; justify-content: center; }
-  :root:not(.framed) .apps { gap: 1.75rem 0.75rem; }
-  :root:not(.framed) .app__label { font-size: 0.8125rem; }
-  :root:not(.framed) .dock-wrap { position: static; margin-top: 0; padding: 2.5rem 0 0; }
-  :root:not(.framed) dialog.sheet { width: 100%; max-width: 25rem; margin: auto; }
-  :root:not(.framed) dialog.sheet[open] { animation-name: sheet-pop; }
-  :root:not(.framed) .sheet__grabber { visibility: hidden; height: 0.4rem; margin-bottom: 0.5rem; }
+  :where(:root:not(.framed)) { --icon: 4.75rem; }
+  :where(:root:not(.framed)) .screen { max-width: 32rem; padding: 3.5rem 1.5rem; justify-content: center; }
+  :where(:root:not(.framed)) .apps { gap: 1.75rem 0.75rem; }
+  :where(:root:not(.framed)) .app__label { font-size: 0.8125rem; }
+  :where(:root:not(.framed)) .dock-wrap { position: static; margin-top: 0; padding: 2.5rem 0 0; }
+  :where(:root:not(.framed)) dialog.sheet { width: 100%; max-width: 25rem; margin: auto; }
+  :where(:root:not(.framed)) dialog.sheet[open] { animation-name: sheet-pop; }
+  :where(:root:not(.framed)) .sheet__grabber { visibility: hidden; height: 0.4rem; margin-bottom: 0.5rem; }
 }
 @keyframes sheet-pop { from { transform: scale(0.95); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (max-width: 22rem) {
@@ -552,8 +552,11 @@ dialog.sheet[open] { animation: sheet-up 300ms var(--ease-out); }
 
 .framed .device {
   display: block;
-  position: relative;
-  flex: none;
+  /* Fixed and centered, so the phone stays in the middle of any window height. */
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
   width: 417px;
   height: 876px;
   padding: 12px;
@@ -562,6 +565,8 @@ dialog.sheet[open] { animation: sheet-up 300ms var(--ease-out); }
   transform: perspective(2000px) scale(var(--z, 1)) rotateY(calc(var(--tx) * 14deg)) rotateX(calc(var(--ty) * -8deg));
   transition: transform 700ms var(--ease-out);
 }
+/* Turning flat is quick, so the icons settle before the pointer reaches them. */
+.framed .device[data-flat], .framed .device[data-flat]::before, .framed .device[data-flat]::after { transition-duration: 200ms; }
 .framed:has(dialog.sheet[open]) .device { --tx: 0 !important; --ty: 0 !important; }
 /* The side of the phone: a band of metal that shows on the edge turned away from you. */
 .framed .device::before {

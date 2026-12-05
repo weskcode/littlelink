@@ -36,7 +36,7 @@
 
     // Large screens show the home screen inside a phone. The phone scales to fit the window.
     var root = document.documentElement;
-    var big = matchMedia('(min-width: 64rem) and (min-height: 44rem)');
+    var big = matchMedia('(min-width: 64rem) and (min-height: 44rem) and (hover: hover) and (pointer: fine)');
     var fit = function () {
       root.classList.toggle('framed', big.matches);
       if (!big.matches) return;
@@ -338,15 +338,31 @@
   // Desktop phone: it turns toward the pointer, and faces you flat when the pointer is on it
   // or a sheet is open. No tilt with reduced motion.
   const device = document.querySelector('.device');
-  const tilt = (x, y) => { device.style.setProperty('--tx', x.toFixed(3)); device.style.setProperty('--ty', y.toFixed(3)); };
+  let sheetOpen = false;
+  let want = [0, 0];
+  let shown = '';
+  let frame = 0;
+  const apply = () => {
+    frame = 0;
+    const [x, y] = sheetOpen ? [0, 0] : want;
+    const key = x.toFixed(2) + ',' + y.toFixed(2);
+    if (key === shown) return;
+    shown = key;
+    device.toggleAttribute('data-flat', x === 0 && y === 0);
+    device.style.setProperty('--tx', x.toFixed(2));
+    device.style.setProperty('--ty', y.toFixed(2));
+  };
+  const tilt = (x, y) => { want = [x, y]; if (!frame) frame = requestAnimationFrame(apply); };
+  document.querySelectorAll('dialog.sheet').forEach((sheet) => {
+    new MutationObserver(() => { sheetOpen = !!document.querySelector('dialog.sheet[open]'); tilt(0, 0); }).observe(sheet, { attributes: true, attributeFilter: ['open'] });
+  });
   if (!reduced) {
     document.addEventListener('pointermove', (e) => {
-      if (!document.documentElement.classList.contains('framed') || e.pointerType !== 'mouse') return;
-      if (device.contains(e.target) || document.querySelector('dialog[open]')) { tilt(0, 0); return; }
+      if (e.pointerType !== 'mouse' || !document.documentElement.classList.contains('framed')) return;
+      if (device.contains(e.target)) { tilt(0, 0); return; }
       tilt((e.clientX / innerWidth - 0.5) * 2, (e.clientY / innerHeight - 0.5) * 2);
     });
     document.documentElement.addEventListener('mouseleave', () => tilt(0, 0));
-    document.querySelectorAll('dialog.sheet').forEach((sheet) => sheet.addEventListener('close', () => tilt(0, 0)));
   }
 })();
 </script>
