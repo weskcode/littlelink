@@ -340,7 +340,7 @@ body::before {
   pointer-events: none;
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass, .site-footer { background: var(--glass-solid); }
+  .glass { background: var(--glass-solid); }
 }
 
 /* Widgets
@@ -509,26 +509,23 @@ body::before {
 @media (hover: hover) {
   .app:hover img, .dock a:hover img { transform: translateY(-2px); }
 }
-/* Discrete footer: below the home screen on mobile, bottom-right corner outside the phone on desktop. */
+/* Discrete footer: plain tiny text below the screen on phones, bottom-right corner on desktop. */
 .site-footer {
   width: fit-content;
   margin: 0.5rem auto max(1rem, env(safe-area-inset-bottom));
-  padding: 0.25rem 0.65rem;
-  border-radius: 999px;
-  background: var(--glass-tint);
-  -webkit-backdrop-filter: blur(16px) saturate(1.4);
-  backdrop-filter: blur(16px) saturate(1.4);
-  border: 1px solid var(--glass-rule);
-  font-family: var(--font-display);
-  font-size: 0.6875rem;
-  color: var(--glass-muted);
-  opacity: 0.75;
+  padding: 0.25rem 0.5rem;
+  font-family: var(--font-body);
+  font-size: 0.625rem;
+  letter-spacing: 0.01em;
+  color: var(--label);
+  text-shadow: var(--label-shadow);
+  opacity: 0.52;
   transition: opacity 200ms var(--ease-out);
 }
 .site-footer:hover,
-.site-footer:focus-within { opacity: 1; }
+.site-footer:focus-within { opacity: 0.95; }
 .site-footer a {
-  color: var(--glass-ink);
+  color: inherit;
   text-decoration: none;
 }
 .site-footer a:hover,
@@ -647,7 +644,7 @@ dialog.sheet::backdrop { background: var(--scrim); }
   .app:active img, .dock a:active img, .app:hover img, .dock a:hover img, .sheet__primary:active { transform: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .glass, dialog.sheet.glass, .site-footer { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .glass, dialog.sheet.glass { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
 /* =========================================================================
@@ -814,18 +811,38 @@ dialog.sheet.glass.is-moving {
 :root.framed {
   --tx: 0;
   --ty: 0;
-  --metal-hi: #8a7282;
-  --metal: #4a3341;
-  --metal-lo: #22161e;
+  --stage-color: #d6dbe3;
+  --stage-image: radial-gradient(70% 60% at 50% 45%, #ebedf2 0%, #d2d7e0 100%);
+  --stage-ink: #3a404a;
+  --metal-hi: #c4c1ba;
+  --metal: #6e6c67;
+  --metal-lo: #2c2b29;
+}
+@media (prefers-color-scheme: dark) {
+  :root.framed {
+    --stage-color: #0b0c10;
+    --stage-image: radial-gradient(65% 55% at 50% 45%, #1d1f26 0%, #090a0d 100%);
+    --stage-ink: #d8dce3;
+    --metal-hi: #9a9892;
+    --metal: #4d4c49;
+    --metal-lo: #1b1b19;
+  }
 }
 .framed body {
   height: 100dvh;
   overflow: hidden;
   display: grid;
   place-items: center;
+  background: var(--stage-color);
 }
-/* Around the phone: the same wallpaper, blurred and dimmed. */
-.framed body::before { inset: -3rem; filter: blur(26px) brightness(0.72) saturate(1.15); }
+/* Around the phone: a calm neutral studio backdrop so the phone and wallpaper stand out. */
+.framed body::before {
+  inset: 0;
+  background-color: var(--stage-color);
+  background-image: var(--stage-image);
+  background-size: 100% 100%;
+  filter: none;
+}
 
 .framed .device {
   display: block;
@@ -911,14 +928,17 @@ dialog.sheet.glass.is-moving {
 .framed .dock-wrap { padding-bottom: 1.5rem; }
 .framed .site-footer {
   position: fixed;
-  right: 1.25rem;
-  bottom: 1rem;
+  right: 1rem;
+  bottom: 0.75rem;
   z-index: 4;
   margin: 0;
-  opacity: 0.65;
+  padding: 0;
+  color: var(--stage-ink);
+  text-shadow: none;
+  opacity: 0.45;
 }
 .framed .site-footer:hover,
-.framed .site-footer:focus-within { opacity: 1; }
+.framed .site-footer:focus-within { opacity: 0.92; }
 
 /* Status bar with the Dynamic Island. Content scrolls under it, as on iOS. */
 .framed .status {
