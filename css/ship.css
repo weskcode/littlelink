@@ -3,6 +3,26 @@
  * SF Mono for display headings and metadata, SF Pro for everything else.
  */
 
+/* Reset (inlined to avoid a second render-blocking stylesheet)
+   ------------------------------------------------------------------ */
+*, *::before, *::after { box-sizing: border-box; }
+body, h1, h2, h3, h4, p, figure, blockquote, dl, dd { margin: 0; }
+ul, ol { list-style: none; margin: 0; padding: 0; }
+html:focus-within { scroll-behavior: smooth; }
+img, picture { max-width: 100%; display: block; }
+input, button, textarea, select { font: inherit; }
+:focus:not(:focus-visible) { outline: none; }
+a { -webkit-touch-callout: none; }
+@media (prefers-reduced-motion: reduce) {
+  html:focus-within { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 /* Custom properties
    ------------------------------------------------------------------ */
 :root {
@@ -12,14 +32,18 @@
   --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --icon: 4rem;
-  --radius-icon: 22.5%;
-  --icon-shadow: 0 2px 6px rgba(0, 0, 0, 0.22), 0 0 0 0.5px rgba(255, 255, 255, 0.25);
+  --icon: 3.75rem;
+  --radius-icon: 26%;
+  --icon-shadow: 0 3px 8px rgba(0, 0, 0, 0.22);
+  /* Continuous superellipse (n=4.4) matching Apple iOS squircle corners without sharp circular kinks. */
+  --squircle: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50,0 C97.2,0 100,2.8 100,50 C100,97.2 97.2,100 50,100 C2.8,100 0,97.2 0,50 C0,2.8 2.8,0 50,0Z'/></svg>");
   --on-hl: #ffffff;
 
-  --grain-strong: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.16 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-  --grain-ink: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.12  0 0 0 0 0.11  0 0 0 0 0.1  0 0 0 0.05 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.06 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  /* Pre-baked 80x80 2-bit indexed PNG grain tiles (shared IDAT compresses to ~2 KB gzip, zero CPU SVG filter cost). */
+  --grain-mix: url(data:image/png;base64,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);
+  --grain-strong: url(data:image/png;base64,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);
+  --grain-ink: url(data:image/png;base64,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);
+  --grain: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAABQAgMAAADzfxo+AAAADFBMVEX////////////////1pQ5zAAAABHRSTlMABAgNAvI48wAABptJREFUeNoBkAZv+QAXCpqiJqH7Rl6JWRp11ALJTl9plwBUpXVq5yl+RSULIroa2C9LtZAxYQBU6FaExmLGclRVlUqj5q0pKhYcqACWVHkArarR+7dknidaIGiUQblBVwCq1pje/fJGWiPqoYsKt2ElKFciWwDxE3hQjeacaYhYV7SJmShmSOFSmwDuReJZnQNBYkEYaoUv5Z4SYZBKpQAVU8fUhFZ2nZLiiLFUAlBWGAqYJQCDDXueOCgjzuUeStrlllEjmlMBeACPleWWak0QVicQENBnDKtPp/7CSADJVRUEglYGPppQdZahGpdqHmCVUgAiRamVIKngaZecSBlRJXm22UW+nwACZAArlwSC5hHOcnRtSVOmpmp9oQAls5Xc5elUZqZVW3hXgC9JkT4pOACenSxGmmlkaBE2REZYKZLend58fgAOF617Ml6Ypos5mucnT9A2JWqVVABRrWrQQhYfQprZIMZJuVaiTmI8QAA0pxHaG9AHGAETLNKtFqIxuFy7+QBceGehF6GmQrKIIB6oM6AwJLfe0QA0FAGpRVOLDS3LIWlkTxEYSrbBggCwJl5USWZiuWS0KVxUGhS1aAW5hQDVIuCWOQpigeskSpRWQVgfltEYAQBbIIpTKBFgha0x01mynciWrercLgC9BYgmuummBIZdcWLZVhWHmRWKRAAvBWlloSo2TLVm1HVDyTgakVbidQBHXqpFTVF1gAJFXVDcrH21ElaTAgB/0FwJXri2xl8tIIqcqO14TWZSTgBX0JTFiCJockYVbea7WGkHRiKKQgCpmQERRKRlYx2WrLOYCNgTS9VVtQBPGYXZVJpo5MYQbQJZrgm+alhMhACF4aGF6ttsYSbIr2/dF1CF+k6pxACGeamtTRHkAZack0EUDrtVBMoX0ACJaHMJscApQWgMoU2SiqCZZaJMbQDyVNuasokKlJFPO75aRJGtrICWjgCYXYJCUBVVEozRIyfHEqcYAyFhQQBytZmlcLKWiNQ1XZQmBkOXo9Ud4ABeVREmlRV0ZKXM6YV8lUqHps4GcABcRUiqqnnFtQlmur4OJaRDlYY4YAC0Z4sln19ZFKQWCVQBYgnrmJpu9QCBagWleEQWrWWzdsp26JVCkCo5qQBJhV72IjTJ5FGTLBGTQmlGpilARAC3ZjuqN0ZTOiKZiyPXYTZjkCmRRACIfbGVbJk3Rgq4mTDZaVQpJXUzyAAhLW2/pqpcxahRWmdAmHFXBAvnWADDd6apVqqhFw5SpzOvtxDvqpFUogClkl6IhhpbFcvtbIEjOVim+eS8IAChRCWYw+habthAmFYoDMsoqaNXRgBDaR2VRED2C66Sy0QWqYaYRm2nGgBJarWZVnJdakWsnKVtInSaI3l5iQBGTrqtVZgZqDmECFk3JBDFdUsJRAAsXV1lWAZaYVtLGVkEGOyVXsRLFwAUFcIzCCVB+kydBBWpWFS5N5i/IwBuQXYFilBoAotB4KS46lkCVji1RgCOJ/fIG1R6UiyVZnoZapi6qnVFXQBPLt2YfCrEaWmBDlZF5pUuVwgZiQC5uAJXpyGJWUmZiqquB1JWX6LGbgCVW5dFRXBqQLVmobhnDKUkhtFqGgCSVKEIJfUl8aoVYQYJYLbOYIqq5QA0KslOARCeXQeiaWUWIFoO1tYEDQAJJjnmxWZFIvKJKokS9U4mGEAGpABZFRaBrKIdF6dmWQpzKGI2qZc+MgCojUbiGt5NFWFN552+4KWCSsI1xwCipVIgbtJWcfmMN2iUSTFBIlxdRgCdqJJVhR9EBUkMytRKoTNemE3xUQCFBXInhypkZfoFhWupmOoenPYsWQAE+kW4YxETFxlULBvLSiJi8xEupgA/J4NShQ9lizpXW5lASapxFQgVowDW+SbNmEa2RLzobZIEpXTcdTKM4ACBSoFEs9EsQ2WBXqx6mslYISadNgC4WZ2bq6YGm2W1qEiIjuo0FZScfAAQUigqZJdDG++iJxAJFHhHFJ6g+gAoUkoaiAiBQKu5jlpPx0N8Wt8pIQCNtXAolYNkyq4SRAo5xldGUCvVAQBW0XbdRtQuQakJ1lHfcarIupBVKAAmD3J6G0uiQGe+WhcxE6KStaiOAgB6aaUN6McQoyqTcqDWqsr1JkQGHgAVRYjU0tlSpGB1ZjbwaddIsJkVrQCfghak0zibgBWxnZaQakxahjQZ6gBGz4MAWG7mOklmeQqTGklUACjW4wCERQ1gIZfakMqEQNR5WRmIbb5sWf/rtBb4npbpAAAAAElFTkSuQmCC);
 }
 
 /* Light glass: milky, dark text. */
@@ -59,9 +83,9 @@
    Without the script, Glacier shows. */
 /* Ember: the brand red. Coral sunrise in light mode, deep ember in dark mode. */
 :root[data-wall="ember"] {
-  --wall-color: #f0533d;
-  --wall-image: var(--grain), linear-gradient(170deg, #ffd3bb 0%, #ff9b7b 34%, #f0533d 68%, #c4221f 100%);
-  --wall-size: 160px 160px, 100% 100%;
+  --wall-color: #f6b29a;
+  --wall-image: var(--grain), radial-gradient(95% 58% at 50% 54%, rgba(240, 83, 61, 0.72), rgba(255, 155, 123, 0.35) 58%, rgba(246, 178, 154, 0) 92%), linear-gradient(170deg, #f6b29a 0%, #ffb598 35%, #f58c73 68%, #f6b29a 100%);
+  --wall-size: 80px 80px, 100% 100%, 100% 100%;
   --label: #1f1a17;
   --label-shadow: 0 1px 1px rgba(255, 255, 255, 0.35);
   --accent: #b3131b;
@@ -69,9 +93,9 @@
 }
 @media (prefers-color-scheme: dark) {
   :root[data-wall="ember"] {
-    --wall-color: #6e0d18;
-    --wall-image: var(--grain), radial-gradient(90% 50% at 80% 0%, rgba(255, 140, 80, 0.35), rgba(255, 140, 80, 0) 70%), linear-gradient(170deg, #c9301f 0%, #9a1219 34%, #5e0b15 68%, #1f0508 100%);
-    --wall-size: 160px 160px, 100% 100%, 100% 100%;
+    --wall-color: #3d0910;
+    --wall-image: var(--grain), radial-gradient(85% 48% at 75% 24%, rgba(255, 120, 68, 0.36), rgba(255, 120, 68, 0) 70%), linear-gradient(170deg, #3d0910 0%, #9a181c 36%, #680d16 70%, #3d0910 100%);
+    --wall-size: 80px 80px, 100% 100%, 100% 100%;
     --label: #ffffff;
     --label-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
     --accent: #ffc6a1;
@@ -80,9 +104,9 @@
 }
 /* Glacier: grainy steel blue with a pale light sweep (Wes's reference image). */
 :root:not([data-wall]), :root[data-wall="glacier"] {
-  --wall-color: #7aa6c2;
-  --wall-image: var(--grain-strong), var(--grain-ink), linear-gradient(118deg, rgba(240, 247, 249, 0) 42%, rgba(240, 247, 249, 0.85) 60%, rgba(240, 247, 249, 0) 80%), linear-gradient(165deg, #6e9dbb 0%, #4c84aa 38%, #8db5cb 62%, #dce9ef 100%);
-  --wall-size: 180px 180px, 160px 160px, 100% 100%, 100% 100%;
+  --wall-color: #8bb4cc;
+  --wall-image: var(--grain-mix), radial-gradient(78% 58% at 54% 52%, rgba(240, 247, 249, 0.62), rgba(240, 247, 249, 0) 72%), linear-gradient(165deg, #8bb4cc 0%, #588eb1 38%, #7ba6c0 72%, #8bb4cc 100%);
+  --wall-size: 80px 80px, 100% 100%, 100% 100%;
   --label: #111418;
   --label-shadow: 0 1px 1px rgba(255, 255, 255, 0.25);
   --accent: #16466a;
@@ -93,9 +117,9 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-wall]), :root[data-wall="glacier"] {
-    --wall-color: #0f2738;
-    --wall-image: var(--grain-strong), linear-gradient(118deg, rgba(150, 195, 220, 0) 42%, rgba(150, 195, 220, 0.3) 60%, rgba(150, 195, 220, 0) 80%), linear-gradient(165deg, #10283b 0%, #173f5c 42%, #285f82 62%, #0a1724 100%);
-    --wall-size: 180px 180px, 100% 100%, 100% 100%;
+    --wall-color: #0e2436;
+    --wall-image: var(--grain-strong), radial-gradient(75% 56% at 55% 52%, rgba(150, 195, 220, 0.28), rgba(150, 195, 220, 0) 72%), linear-gradient(165deg, #0e2436 0%, #173f5c 42%, #285f82 66%, #0e2436 100%);
+    --wall-size: 80px 80px, 100% 100%, 100% 100%;
     --label: #ffffff;
     --label-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
     --accent: #a8d2ea;
@@ -109,8 +133,8 @@
 /* Paper: the warm editorial palette. Paper 50 canvas, Graphite ink, Coral accent, Indigo actions. */
 :root[data-wall="paper"] {
   --wall-color: #F3F1EC;
-  --wall-image: var(--grain-ink), radial-gradient(70% 40% at 0% 0%, rgba(228, 235, 254, 0.9), rgba(228, 235, 254, 0) 70%), radial-gradient(70% 45% at 100% 100%, rgba(255, 228, 222, 0.95), rgba(255, 228, 222, 0) 70%), linear-gradient(180deg, #FBF6ED 0%, #F3F1EC 45%, #EDEBE6 100%);
-  --wall-size: 160px 160px, 100% 100%, 100% 100%, 100% 100%;
+  --wall-image: var(--grain-ink), radial-gradient(65% 38% at 12% 16%, rgba(228, 235, 254, 0.85), rgba(228, 235, 254, 0) 70%), radial-gradient(65% 42% at 88% 82%, rgba(255, 228, 222, 0.9), rgba(255, 228, 222, 0) 70%), linear-gradient(180deg, #F3F1EC 0%, #FBF6ED 45%, #F3F1EC 100%);
+  --wall-size: 80px 80px, 100% 100%, 100% 100%, 100% 100%;
   --label: #1F1E1C;
   --label-shadow: none;
   --accent: #B1432C;
@@ -129,7 +153,7 @@
 @media (prefers-color-scheme: dark) {
   :root[data-wall="paper"] {
     --wall-color: #1F1E1C;
-    --wall-image: var(--grain), radial-gradient(80% 40% at 100% 100%, rgba(177, 67, 44, 0.28), rgba(177, 67, 44, 0) 70%), radial-gradient(70% 35% at 0% 0%, rgba(58, 79, 209, 0.18), rgba(58, 79, 209, 0) 70%), linear-gradient(180deg, #252420 0%, #1F1E1C 100%);
+    --wall-image: var(--grain), radial-gradient(72% 38% at 88% 82%, rgba(177, 67, 44, 0.28), rgba(177, 67, 44, 0) 70%), radial-gradient(65% 34% at 12% 16%, rgba(58, 79, 209, 0.18), rgba(58, 79, 209, 0) 70%), linear-gradient(180deg, #1F1E1C 0%, #262521 50%, #1F1E1C 100%);
     --label: #F3F1EC;
     --label-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
     --accent: #EC7E65;
@@ -150,9 +174,9 @@
 
 /* Dusk: Indigo sky into a Coral horizon, from the same palette. */
 :root[data-wall="dusk"] {
-  --wall-color: #C9D6FE;
-  --wall-image: var(--grain), linear-gradient(180deg, #E4EBFE 0%, #C9D6FE 38%, #FEC9BD 78%, #FFA28C 100%);
-  --wall-size: 160px 160px, 100% 100%;
+  --wall-color: #d8e1fe;
+  --wall-image: var(--grain), radial-gradient(95% 48% at 50% 68%, rgba(255, 162, 140, 0.82), rgba(254, 201, 189, 0.48) 54%, rgba(216, 225, 254, 0) 90%), linear-gradient(180deg, #d8e1fe 0%, #c9d6fe 42%, #d8e1fe 100%);
+  --wall-size: 80px 80px, 100% 100%, 100% 100%;
   --label: #1F1E1C;
   --label-shadow: 0 1px 1px rgba(255, 255, 255, 0.4);
   --accent: #3245AC;
@@ -161,8 +185,8 @@
 @media (prefers-color-scheme: dark) {
   :root[data-wall="dusk"] {
     --wall-color: #10175F;
-    --wall-image: var(--grain), radial-gradient(170% 62% at 50% 108%, rgba(236, 126, 101, 0.95), rgba(177, 67, 44, 0.55) 38%, rgba(177, 67, 44, 0) 72%), linear-gradient(180deg, #10175F 0%, #202E84 60%, #3245AC 100%);
-    --wall-size: 160px 160px, 100% 100%, 100% 100%;
+    --wall-image: var(--grain), radial-gradient(110% 44% at 50% 74%, rgba(236, 126, 101, 0.72), rgba(177, 67, 44, 0.38) 46%, rgba(16, 23, 95, 0) 84%), linear-gradient(180deg, #10175F 0%, #202E84 52%, #10175F 100%);
+    --wall-size: 80px 80px, 100% 100%, 100% 100%;
     --label: #ffffff;
     --label-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
     --accent: #FFA28C;
@@ -172,9 +196,9 @@
 
 /* Meadow: Pacific sage mist in light mode, deep emerald pine in dark mode. */
 :root[data-wall="meadow"] {
-  --wall-color: #7ca386;
-  --wall-image: var(--grain-strong), var(--grain-ink), linear-gradient(122deg, rgba(242, 250, 243, 0) 40%, rgba(242, 250, 243, 0.82) 58%, rgba(242, 250, 243, 0) 78%), linear-gradient(165deg, #d7e8d8 0%, #99bf9f 36%, #669474 70%, #b8d3bc 100%);
-  --wall-size: 180px 180px, 160px 160px, 100% 100%, 100% 100%;
+  --wall-color: #cce1ce;
+  --wall-image: var(--grain-mix), radial-gradient(76% 56% at 52% 52%, rgba(242, 250, 243, 0.62), rgba(242, 250, 243, 0) 72%), linear-gradient(165deg, #cce1ce 0%, #99bf9f 36%, #6c9a7a 68%, #cce1ce 100%);
+  --wall-size: 80px 80px, 100% 100%, 100% 100%;
   --label: #101b14;
   --label-shadow: 0 1px 1px rgba(255, 255, 255, 0.35);
   --accent: #114326;
@@ -185,9 +209,9 @@
 }
 @media (prefers-color-scheme: dark) {
   :root[data-wall="meadow"] {
-    --wall-color: #0b2218;
-    --wall-image: var(--grain-strong), radial-gradient(85% 48% at 78% 12%, rgba(110, 210, 155, 0.24), rgba(110, 210, 155, 0) 70%), linear-gradient(165deg, #0c2419 0%, #15402c 42%, #1f5a3e 68%, #07140e 100%);
-    --wall-size: 180px 180px, 100% 100%, 100% 100%;
+    --wall-color: #0a2016;
+    --wall-image: var(--grain-strong), radial-gradient(80% 46% at 74% 24%, rgba(110, 210, 155, 0.24), rgba(110, 210, 155, 0) 70%), linear-gradient(165deg, #0a2016 0%, #15402c 42%, #1f5a3e 68%, #0a2016 100%);
+    --wall-size: 80px 80px, 100% 100%, 100% 100%;
     --label: #ffffff;
     --label-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
     --accent: #9ce0b8;
@@ -200,9 +224,9 @@
 
 /* Amethyst: soft lavender silk in light mode, midnight velvet plum in dark mode. */
 :root[data-wall="amethyst"] {
-  --wall-color: #b49ee6;
-  --wall-image: var(--grain), radial-gradient(75% 45% at 15% 15%, rgba(255, 232, 248, 0.85), rgba(255, 232, 248, 0) 70%), linear-gradient(165deg, #ebe4fb 0%, #cab8f2 40%, #a58cde 74%, #dfd2f9 100%);
-  --wall-size: 160px 160px, 100% 100%, 100% 100%;
+  --wall-color: #e6dcf8;
+  --wall-image: var(--grain), radial-gradient(72% 44% at 22% 24%, rgba(255, 232, 248, 0.8), rgba(255, 232, 248, 0) 70%), linear-gradient(165deg, #e6dcf8 0%, #cab8f2 40%, #a890e0 70%, #e6dcf8 100%);
+  --wall-size: 80px 80px, 100% 100%, 100% 100%;
   --label: #191326;
   --label-shadow: 0 1px 1px rgba(255, 255, 255, 0.35);
   --accent: #4c278f;
@@ -213,9 +237,9 @@
 }
 @media (prefers-color-scheme: dark) {
   :root[data-wall="amethyst"] {
-    --wall-color: #180e30;
-    --wall-image: var(--grain), radial-gradient(85% 50% at 80% 15%, rgba(186, 132, 255, 0.28), rgba(186, 132, 255, 0) 70%), linear-gradient(168deg, #1b1036 0%, #311c63 42%, #4a2a8c 68%, #0e071c 100%);
-    --wall-size: 160px 160px, 100% 100%, 100% 100%;
+    --wall-color: #160c2b;
+    --wall-image: var(--grain), radial-gradient(80% 48% at 76% 24%, rgba(186, 132, 255, 0.28), rgba(186, 132, 255, 0) 70%), linear-gradient(168deg, #160c2b 0%, #311c63 42%, #4a2a8c 68%, #160c2b 100%);
+    --wall-size: 80px 80px, 100% 100%, 100% 100%;
     --label: #ffffff;
     --label-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
     --accent: #d8beff;
@@ -228,9 +252,9 @@
 
 /* Dune: sunlit desert sand in light mode, espresso amber twilight in dark mode. */
 :root[data-wall="dune"] {
-  --wall-color: #dab784;
-  --wall-image: var(--grain-ink), linear-gradient(125deg, rgba(255, 250, 240, 0) 38%, rgba(255, 250, 240, 0.78) 56%, rgba(255, 250, 240, 0) 76%), linear-gradient(170deg, #f6e9d2 0%, #e6c695 40%, #cf9e60 74%, #eedac0 100%);
-  --wall-size: 160px 160px, 100% 100%, 100% 100%;
+  --wall-color: #f3e4cb;
+  --wall-image: var(--grain-ink), radial-gradient(76% 56% at 50% 52%, rgba(255, 250, 240, 0.6), rgba(255, 250, 240, 0) 72%), linear-gradient(170deg, #f3e4cb 0%, #e5c390 38%, #d2a367 70%, #f3e4cb 100%);
+  --wall-size: 80px 80px, 100% 100%, 100% 100%;
   --label: #1f1810;
   --label-shadow: 0 1px 1px rgba(255, 255, 255, 0.35);
   --accent: #7a4508;
@@ -241,9 +265,9 @@
 }
 @media (prefers-color-scheme: dark) {
   :root[data-wall="dune"] {
-    --wall-color: #24160a;
-    --wall-image: var(--grain), radial-gradient(90% 50% at 75% 8%, rgba(240, 178, 96, 0.28), rgba(240, 178, 96, 0) 70%), linear-gradient(170deg, #2b1c0e 0%, #4d3015 40%, #6e451d 68%, #140c06 100%);
-    --wall-size: 160px 160px, 100% 100%, 100% 100%;
+    --wall-color: #21140a;
+    --wall-image: var(--grain), radial-gradient(84% 48% at 72% 20%, rgba(240, 178, 96, 0.28), rgba(240, 178, 96, 0) 70%), linear-gradient(170deg, #21140a 0%, #4d3015 40%, #6e451d 68%, #21140a 100%);
+    --wall-size: 80px 80px, 100% 100%, 100% 100%;
     --label: #ffffff;
     --label-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
     --accent: #f5cc89;
@@ -256,9 +280,9 @@
 
 /* Lagoon: sea-glass aqua in light mode, deep oceanic teal in dark mode. */
 :root[data-wall="lagoon"] {
-  --wall-color: #70bab6;
-  --wall-image: var(--grain-strong), var(--grain-ink), linear-gradient(116deg, rgba(238, 252, 250, 0) 40%, rgba(238, 252, 250, 0.85) 58%, rgba(238, 252, 250, 0) 78%), linear-gradient(165deg, #d5f0ed 0%, #86ccc7 38%, #4da3a0 70%, #c8eae7 100%);
-  --wall-size: 180px 180px, 160px 160px, 100% 100%, 100% 100%;
+  --wall-color: #d2eeeb;
+  --wall-image: var(--grain-mix), radial-gradient(76% 56% at 52% 52%, rgba(238, 252, 250, 0.65), rgba(238, 252, 250, 0) 72%), linear-gradient(165deg, #d2eeeb 0%, #86ccc7 38%, #54a8a5 68%, #d2eeeb 100%);
+  --wall-size: 80px 80px, 100% 100%, 100% 100%;
   --label: #0d1c1e;
   --label-shadow: 0 1px 1px rgba(255, 255, 255, 0.3);
   --accent: #084246;
@@ -269,9 +293,9 @@
 }
 @media (prefers-color-scheme: dark) {
   :root[data-wall="lagoon"] {
-    --wall-color: #072025;
-    --wall-image: var(--grain-strong), radial-gradient(85% 48% at 78% 12%, rgba(102, 224, 218, 0.25), rgba(102, 224, 218, 0) 70%), linear-gradient(165deg, #082429 0%, #0f434a 42%, #18646d 68%, #041216 100%);
-    --wall-size: 180px 180px, 100% 100%, 100% 100%;
+    --wall-color: #071f24;
+    --wall-image: var(--grain-strong), radial-gradient(80% 46% at 74% 22%, rgba(102, 224, 218, 0.25), rgba(102, 224, 218, 0) 70%), linear-gradient(165deg, #071f24 0%, #0f434a 42%, #18646d 68%, #071f24 100%);
+    --wall-size: 80px 80px, 100% 100%, 100% 100%;
     --label: #ffffff;
     --label-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
     --accent: #8de4df;
@@ -285,32 +309,35 @@
 /* Base
    ------------------------------------------------------------------ */
 html, body { overflow-x: clip; }
-body {
-  margin: 0;
-  min-height: 100dvh;
-  background: var(--wall-color);
-  color: var(--glass-ink);
-  font-family: var(--font-body);
-  -webkit-font-smoothing: antialiased;
-}
-/* The wallpaper stays put while the page scrolls, like a real home screen. */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
+html {
   background-color: var(--wall-color);
   background-image: var(--wall-image);
   background-size: var(--wall-size);
+  min-height: 100%;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+  color: var(--glass-ink);
+  font-family: var(--font-body);
+  text-rendering: optimizeSpeed;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
 .screen {
+  flex: 1;
+  width: 100%;
   max-width: 26rem;
   margin: 0 auto;
-  min-height: 100dvh;
-  padding: max(1.25rem, env(safe-area-inset-top)) 1rem 0;
+  min-height: 0;
+  padding: calc(env(safe-area-inset-top) + 1rem) 1rem 0;
   display: flex;
   flex-direction: column;
 }
@@ -321,8 +348,8 @@ body::before {
   position: relative;
   isolation: isolate;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 60%), var(--glass-tint);
-  -webkit-backdrop-filter: blur(22px) saturate(1.8);
-  backdrop-filter: blur(22px) saturate(1.8);
+  -webkit-backdrop-filter: blur(16px) saturate(1.65);
+  backdrop-filter: blur(16px) saturate(1.65);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), var(--glass-shadow);
 }
 /* The edge light: a thin rim that is brightest at the top-left and bottom-right corners. */
@@ -385,22 +412,49 @@ body::before {
 }
 
 /* Smart Stack: the latest ship, then the other Mac apps. */
-.stack { margin-top: 0.85rem; padding: 0.9rem 2.25rem 0.9rem 0.9rem; }
-.stack__slides { display: grid; }
+.stack { margin-top: 0.85rem; }
+.stack__slides {
+  display: block;
+  height: var(--stack-h, auto);
+  overflow-y: auto;
+  overscroll-behavior-y: auto;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  border-radius: inherit;
+  transition: transform 460ms var(--spring-bouncy);
+}
+.stack__slides::-webkit-scrollbar { display: none; }
 .stack__slide {
-  grid-area: 1 / 1;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 0.85rem;
   align-items: center;
+  height: var(--stack-h, auto);
+  padding: 0.9rem 2.25rem 0.9rem 0.9rem;
   color: var(--glass-ink);
   text-decoration: none;
-  border-radius: 1rem;
-  transition: opacity 360ms var(--ease-out), transform 360ms var(--ease-out), visibility 0s linear 360ms;
+  border-radius: inherit;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
 }
-.stack__slide:not(.is-active) { opacity: 0; transform: translateY(10px) scale(0.98); visibility: hidden; }
-.stack__slide.is-active { transition-delay: 0s; }
-.stack__slide img { width: 3.6rem; height: 3.6rem; border-radius: var(--radius-icon); box-shadow: var(--icon-shadow); }
+.stack__slide:focus-visible { outline-offset: -3px; }
+/* Apple continuous squircle icon frame: soft shadow lives on the wrapper so the mask never clips it. */
+.icon {
+  display: block;
+  width: min(100%, var(--icon));
+  aspect-ratio: 1;
+  border-radius: var(--radius-icon);
+  box-shadow: var(--icon-shadow);
+  flex-shrink: 0;
+  transition: transform 460ms var(--spring-bouncy);
+}
+.icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--radius-icon);
+}
+.stack__slide .icon { width: 3.5rem; height: 3.5rem; }
 .stack__eyebrow { margin: 0; font-family: var(--font-display); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); }
 .stack__name { margin: 0.1rem 0 0.15rem; font-size: 1.05rem; font-weight: 700; letter-spacing: -0.02em; }
 .stack__desc { margin: 0; font-size: 0.85rem; line-height: 1.4; color: var(--glass-muted); text-wrap: pretty; }
@@ -448,15 +502,6 @@ body::before {
   -webkit-tap-highlight-color: transparent;
   border-radius: 1rem;
 }
-.app img {
-  width: min(100%, var(--icon));
-  aspect-ratio: 1;
-  height: auto;
-  border-radius: var(--radius-icon);
-  box-shadow: var(--icon-shadow);
-  transition: transform 160ms var(--ease-out);
-}
-.app:active img { transform: scale(0.9); }
 .app__label {
   max-width: 100%;
   font-size: 0.75rem;
@@ -485,7 +530,7 @@ body::before {
   position: sticky;
   bottom: 0;
   margin-top: auto;
-  padding: 2rem 0 max(1rem, env(safe-area-inset-bottom));
+  padding: 1.5rem 0 0.35rem;
   pointer-events: none; /* the clear band above the dock must not catch taps meant for the apps under it */
 }
 .dock {
@@ -497,22 +542,13 @@ body::before {
   border-radius: 2rem;
 }
 .dock a { position: relative; z-index: 2; display: flex; justify-content: center; border-radius: 1rem; -webkit-tap-highlight-color: transparent; }
-.dock img {
-  width: min(100%, var(--icon));
-  aspect-ratio: 1;
-  height: auto;
-  border-radius: var(--radius-icon);
-  box-shadow: var(--icon-shadow);
-  transition: transform 160ms var(--ease-out);
-}
-.dock a:active img { transform: scale(0.9); }
 @media (hover: hover) {
-  .app:hover img, .dock a:hover img { transform: translateY(-2px); }
+  .app:hover .icon, .dock a:hover .icon { transform: translateY(-2px); }
 }
 /* Discrete footer: plain tiny text below the screen on phones, bottom-right corner on desktop. */
 .site-footer {
   width: fit-content;
-  margin: 0.5rem auto max(1rem, env(safe-area-inset-bottom));
+  margin: 0.25rem auto max(0.75rem, env(safe-area-inset-bottom));
   padding: 0.25rem 0.5rem;
   font-family: var(--font-body);
   font-size: 0.625rem;
@@ -521,10 +557,6 @@ body::before {
   text-shadow: var(--label-shadow);
   opacity: 0.78;
   transition: opacity 200ms var(--ease-out);
-}
-:root[data-wall="ember"] .site-footer {
-  color: #ffffff;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
 }
 .site-footer:hover,
 .site-footer:focus-within { opacity: 1; }
@@ -554,7 +586,7 @@ dialog.sheet::backdrop { background: var(--scrim); }
 .sheet__body { position: relative; z-index: 2; max-height: inherit; overflow-y: auto; overscroll-behavior: contain; border-radius: inherit; padding: 0.6rem 1.25rem 1.25rem; }
 .sheet__grabber { width: 2.25rem; height: 0.3rem; border-radius: 1rem; background: var(--glass-rule); margin: 0 auto 0.9rem; }
 .sheet__head { display: flex; gap: 0.9rem; align-items: center; padding-right: 2.5rem; }
-.sheet__head img { width: 4.5rem; height: 4.5rem; border-radius: var(--radius-icon); box-shadow: var(--icon-shadow); flex-shrink: 0; }
+.sheet__head .icon { width: 4.25rem; height: 4.25rem; }
 .sheet__head h2 { margin: 0; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
 .sheet__head h2:focus { outline: none; }
 .sheet__plat { margin: 0.15rem 0 0; font-family: var(--font-display); font-size: 0.72rem; color: var(--glass-muted); }
@@ -619,7 +651,7 @@ dialog.sheet::backdrop { background: var(--scrim); }
    so a tall window has no empty gap above the dock.
    ------------------------------------------------------------------ */
 @media (min-width: 40rem) {
-  :where(:root:not(.framed)) { --icon: 4.75rem; }
+  :where(:root:not(.framed)) { --icon: 4.25rem; }
   :where(:root:not(.framed)) .screen { max-width: 32rem; padding: 3.5rem 1.5rem; justify-content: center; }
   :where(:root:not(.framed)) .apps { gap: 1.75rem 0.75rem; }
   :where(:root:not(.framed)) .app__label { font-size: 0.8125rem; }
@@ -633,7 +665,7 @@ dialog.sheet::backdrop { background: var(--scrim); }
   .app__label { font-size: 0.6875rem; }
   .app__new { margin-right: 0.15rem; }
   .profile__avatar { width: 3.5rem; height: 3.5rem; }
-  .stack__slide img { width: 3rem; height: 3rem; }
+  .stack__slide .icon { width: 3rem; height: 3rem; }
   .dock { gap: 0.4rem; padding: 0.6rem; }
 }
 
@@ -644,8 +676,8 @@ dialog.sheet::backdrop { background: var(--scrim); }
 
 @media (prefers-reduced-motion: reduce) {
   .stack__slide { transition: none; transform: none !important; }
-  .app img, .dock img, .sheet__primary, .site-footer { transition: none; }
-  .app:active img, .dock a:active img, .app:hover img, .dock a:hover img, .sheet__primary:active { transform: none; }
+  .icon, .sheet__primary, .site-footer { transition: none; }
+  .app:active .icon, .dock a:active .icon, .app:hover .icon, .dock a:hover .icon, .sheet__primary:active { transform: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .glass, dialog.sheet.glass { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -696,12 +728,10 @@ dialog.sheet::backdrop { background: var(--scrim); }
   transform: translateX(-50%);
   transition: opacity 360ms var(--ease-out), transform 460ms var(--spring-bouncy);
 }
-.app img, .dock img { transition: transform 460ms var(--spring-bouncy); }
-.app:active img, .dock a:active img { transform: scale(0.9); transition-duration: 120ms; transition-timing-function: var(--ease-out); }
+.app:active .icon, .dock a:active .icon { transform: scale(0.9); transition-duration: 120ms; transition-timing-function: var(--ease-out); }
 .app:active::after, .dock a:active::after { opacity: 0.28; transform: translateX(-50%) scale(0.9); transition-duration: 120ms; transition-timing-function: var(--ease-out); }
-/* The Smart Stack is one big button: it gives a little under the finger, like an iOS widget. */
-.stack { transition: transform 460ms var(--spring-bouncy); }
-.stack:has(.stack__slide:active) { transform: scale(0.97); transition-duration: 140ms; transition-timing-function: var(--ease-out); }
+/* Scale only the inner slides on press so the blurred .stack glass panel never re-blurs per frame. */
+.stack:has(.stack__slide:active) .stack__slides { transform: scale(0.97); transition-duration: 140ms; transition-timing-function: var(--ease-out); }
 
 /* Light: a specular light on interactive glass that follows the pointer and blooms under a press. */
 .glass__light {
@@ -722,37 +752,15 @@ dialog.sheet::backdrop { background: var(--scrim); }
   background: radial-gradient(closest-side, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.3) 45%, rgba(255, 255, 255, 0));
   opacity: 0;
   transition: opacity 420ms var(--ease-out);
-  will-change: transform;
 }
-.is-lit > .glass__light i { opacity: 0.7; }
+.is-lit > .glass__light i { opacity: 0.7; will-change: transform; }
 .is-pressed > .glass__light i { opacity: 1; transition-duration: 120ms; }
 @media (prefers-color-scheme: dark) {
   .is-lit > .glass__light i { opacity: 0.22; }
   .is-pressed > .glass__light i { opacity: 0.4; }
 }
 
-/* Smart Stack: swipe the Smart Stack up and down with scroll snap, like iOS. */
-.stack { padding: 0; }
-.stack__slides {
-  display: block;
-  height: var(--stack-h, auto);
-  overflow-y: auto;
-  overscroll-behavior-y: auto;
-  scroll-snap-type: y mandatory;
-  scrollbar-width: none;
-  border-radius: inherit;
-}
-.stack__slides::-webkit-scrollbar { display: none; }
-.stack__slide {
-  height: var(--stack-h, auto);
-  padding: 0.9rem 2.25rem 0.9rem 0.9rem;
-  border-radius: inherit;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
-  transition: none;
-}
-.stack__slide:not(.is-active) { opacity: 1; transform: none; visibility: visible; }
-.stack__slide:focus-visible { outline-offset: -3px; }
+/* Smart Stack scroll-driven depth animation */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     /* As a slide leaves, it sinks back and fades; the next one rises into place. */
@@ -779,7 +787,16 @@ dialog.sheet::backdrop { background: var(--scrim); }
   background: none;
   overflow: hidden;
 }
+.zoom-ghost:not(:popover-open), .zoom-ghost[hidden] { display: none; }
 .zoom-ghost::backdrop { display: none; }
+/* Drop circular border-radius when the continuous squircle mask is active so corners stay pure. */
+@supports ((mask: url(#a)) or (-webkit-mask: url(#a))) {
+  .icon img, .app::after, .dock a::after, .zoom-ghost {
+    border-radius: 0;
+    -webkit-mask: var(--squircle) center / 100% 100% no-repeat;
+    mask: var(--squircle) center / 100% 100% no-repeat;
+  }
+}
 /* Re-blurring the backdrop at a new scale every frame halves the frame rate on a phone.
    While the sheet moves, it drops the blur and doubles its tint, then the blur returns. */
 dialog.sheet.glass.is-moving {
@@ -796,9 +813,9 @@ dialog.sheet.glass.is-moving {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .app:active img, .dock a:active img, .stack:has(.stack__slide:active) { transform: none; }
+  .app:active .icon, .dock a:active .icon, .stack:has(.stack__slide:active) .stack__slides { transform: none; }
   .app:active::after, .dock a:active::after { transform: translateX(-50%); }
-  .app img, .dock img, .stack { transition: none; }
+  .icon, .stack__slides { transition: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .glass__light { display: none; }
@@ -810,7 +827,7 @@ dialog.sheet.glass.is-moving {
    and turns toward the pointer. Elsewhere the phone parts are hidden.
    ------------------------------------------------------------------ */
 .device { display: contents; }
-.device__btn, .status { display: none; }
+.device__btn, .device__glare, .status { display: none; }
 
 :root.framed {
   --tx: 0;
@@ -832,20 +849,45 @@ dialog.sheet.glass.is-moving {
     --metal-lo: #2b2a28;
   }
 }
+
+/* Per-wallpaper iPhone hardware finishes (Paper keeps the Natural Titanium default above). */
+/* Ember: Cosmic Orange */
+:root.framed[data-wall="ember"] { --metal-hi: #ef9c6d; --metal: #b55427; --metal-lo: #4d200c; }
+/* Glacier: Blue Titanium */
+:root.framed:not([data-wall]),
+:root.framed[data-wall="glacier"] { --metal-hi: #a4b9cc; --metal: #4f677d; --metal-lo: #1f2c38; }
+/* Dusk: Deep Blue */
+:root.framed[data-wall="dusk"] { --metal-hi: #9aaae2; --metal: #46579c; --metal-lo: #1b234a; }
+/* Meadow: Alpine Green */
+:root.framed[data-wall="meadow"] { --metal-hi: #a3c2aa; --metal: #4c6e55; --metal-lo: #1d2e22; }
+/* Amethyst: Deep Purple */
+:root.framed[data-wall="amethyst"] { --metal-hi: #bfa9db; --metal: #68508c; --metal-lo: #291e3d; }
+/* Dune: Desert Titanium */
+:root.framed[data-wall="dune"] { --metal-hi: #dcc4a2; --metal: #8e7454; --metal-lo: #3b2e1f; }
+/* Lagoon: Teal */
+:root.framed[data-wall="lagoon"] { --metal-hi: #93cbc7; --metal: #3b7876; --metal-lo: #173434; }
+
+@media (prefers-color-scheme: dark) {
+  :root.framed[data-wall="ember"] { --metal-hi: #de8a5b; --metal: #9e4720; --metal-lo: #451c0a; }
+  :root.framed:not([data-wall]),
+  :root.framed[data-wall="glacier"] { --metal-hi: #8fa6bc; --metal: #465d73; --metal-lo: #1d2936; }
+  :root.framed[data-wall="dusk"] { --metal-hi: #8a9bd6; --metal: #3e4e8f; --metal-lo: #1a2145; }
+  :root.framed[data-wall="meadow"] { --metal-hi: #8eae96; --metal: #43634c; --metal-lo: #1c2c21; }
+  :root.framed[data-wall="amethyst"] { --metal-hi: #ad96cc; --metal: #5c467f; --metal-lo: #271d3a; }
+  :root.framed[data-wall="dune"] { --metal-hi: #cab18e; --metal: #7e6648; --metal-lo: #362a1c; }
+  :root.framed[data-wall="lagoon"] { --metal-hi: #82bbb7; --metal: #346d6b; --metal-lo: #163232; }
+}
+:root.framed {
+  background-color: var(--stage-color);
+  background-image: var(--stage-image);
+  background-size: 100% 100%;
+}
 .framed body {
   height: 100dvh;
   overflow: hidden;
   display: grid;
   place-items: center;
-  background: var(--stage-color);
-}
-/* Around the phone: a calm neutral studio backdrop so the phone and wallpaper stand out. */
-.framed body::before {
-  inset: 0;
-  background-color: var(--stage-color);
-  background-image: var(--stage-image);
-  background-size: 100% 100%;
-  filter: none;
+  background: transparent;
 }
 
 .framed .device {
@@ -864,7 +906,7 @@ dialog.sheet.glass.is-moving {
   transition: transform 700ms var(--ease-out);
 }
 /* Turning flat is quick, so the icons settle before the pointer reaches them. */
-.framed .device[data-flat], .framed .device[data-flat]::before, .framed .device[data-flat]::after { transition-duration: 200ms; }
+.framed .device[data-flat], .framed .device[data-flat]::before, .framed .device[data-flat] .device__glare::before { transition-duration: 200ms; }
 .framed:has(dialog.sheet[open]) .device { --tx: 0 !important; --ty: 0 !important; }
 /* The side of the phone: a band of metal that shows on the edge turned away from you. */
 .framed .device::before {
@@ -877,18 +919,23 @@ dialog.sheet.glass.is-moving {
   transform: translate(calc(var(--tx) * -15px), calc(var(--ty) * -9px));
   transition: transform 700ms var(--ease-out);
 }
-/* A specular sweep across the glass that moves against the tilt. */
-.framed .device::after {
-  content: "";
+/* A specular sweep across the glass that moves against the tilt on the GPU compositor. */
+.framed .device__glare {
+  display: block;
   position: absolute;
   inset: 12px;
   z-index: 6;
   border-radius: 56px;
+  overflow: hidden;
   pointer-events: none;
+}
+.framed .device__glare::before {
+  content: "";
+  position: absolute;
+  inset: -50%;
   background: linear-gradient(115deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.09) 45%, rgba(255, 255, 255, 0) 60%);
-  background-size: 200% 200%;
-  background-position: calc(50% + var(--tx) * 40%) calc(50% + var(--ty) * 30%);
-  transition: background-position 700ms var(--ease-out);
+  transform: translate3d(calc(var(--tx) * -20%), calc(var(--ty) * -15%), 0);
+  transition: transform 700ms var(--ease-out);
 }
 
 .framed .device__btn {
@@ -994,7 +1041,7 @@ dialog.sheet.glass.is-moving {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .framed .device, .framed .device::before, .framed .device::after { transition: none; }
+  .framed .device, .framed .device::before, .framed .device__glare::before { transition: none; }
 }
 
 /* Privacy page: one solid glass card on the same wallpaper.
@@ -1007,7 +1054,12 @@ dialog.sheet.glass.is-moving {
   border-radius: 1.6rem;
   animation: rise-in 280ms var(--ease-out) backwards;
 }
-.container-left.glass { background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 60%), var(--glass-solid); }
+/* Sits only over the smooth wallpaper gradient; skip backdrop-filter so rise-in does not re-blur per frame. */
+.container-left.glass {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 60%), var(--glass-solid);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
 @keyframes rise-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 .container-left > * { position: relative; z-index: 2; }
 .container-left nav { margin-bottom: 1.5rem; font-size: 0.8125rem; }
