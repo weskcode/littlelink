@@ -419,7 +419,11 @@
     document.querySelectorAll('dialog.sheet').forEach((sheet) => {
       sheet.addEventListener('click', (e) => {
         if (run.dragged) { run.dragged = false; return; }
-        if (e.target === sheet) requestClose(sheet);
+        if (e.target !== sheet) return;
+        // A second click of a double-click lands on the scrim while the sheet is still icon-sized.
+        const opening = run.anims[0];
+        if (opening && opening.playState === 'running' && opening.currentTime < 250) return;
+        requestClose(sheet);
       });
       sheet.querySelector('form[method="dialog"]').addEventListener('submit', (e) => { e.preventDefault(); requestClose(sheet); });
       sheet.addEventListener('cancel', (e) => { e.preventDefault(); requestClose(sheet); });
@@ -445,9 +449,14 @@
       let y0 = 0, dy = 0, dragging = false, id = null, track = [], scrimDrag = null;
       const rubber = (d) => -Math.min(24, Math.sqrt(d) * 3);
       const reset = () => { dragging = false; id = null; track = []; };
+      const body = sheet.querySelector('.sheet__body');
       sheet.addEventListener('pointerdown', (e) => {
         run.dragged = false;
         if (!narrow.matches || !e.isPrimary || e.button !== 0 || run.closing) return;
+        // A sheet taller than the screen scrolls; then only its grabber and header start a drag.
+        const scrolls = body.scrollHeight > body.clientHeight + 1;
+        body.classList.toggle('is-scrollable', scrolls);
+        if (scrolls && !e.target.closest('.sheet__grabber, .sheet__head')) return;
         id = e.pointerId; y0 = e.clientY; dy = 0; track = [{ y: e.clientY, t: e.timeStamp }];
       });
       sheet.addEventListener('pointermove', (e) => {
@@ -475,6 +484,7 @@
       const end = (e) => {
         if (e.pointerId !== id) return;
         if (!dragging) { reset(); return; }
+        if (!sheet.open) { sheet.style.transform = ''; if (scrimDrag) scrimDrag.cancel(); reset(); return; }
         run.dragged = true;
         const first = track[0], last = track[track.length - 1];
         // px per ms; a finger that rested before release has no flick left.
@@ -541,15 +551,19 @@
   const scroller = stack.querySelector('.stack__slides');
   const mark = (i) => {
     index = (i + slides.length) % slides.length;
+    const hadFocus = slides.some((s) => s.contains(document.activeElement));
     slides.forEach((s, n) => {
       const on = n === index;
       s.classList.toggle('is-active', on);
       s.inert = !on;
     });
+    if (hadFocus) slides[index].focus({ preventScroll: true });
     dots.forEach((d, n) => d.setAttribute('aria-current', n === index ? 'true' : 'false'));
   };
+  let autoScroll = false;
   const show = (i) => {
     mark(i);
+    autoScroll = true;
     scroller.scrollTo({ top: index * scroller.clientHeight, behavior: motionOK() ? 'smooth' : 'instant' });
   };
   // Every slide takes the height of the tallest one, so each swipe moves one whole slide.
@@ -571,13 +585,12 @@
     clearTimeout(settle);
     settle = setTimeout(() => {
       const i = Math.round(scroller.scrollTop / scroller.clientHeight);
+      // Once a person swipes, the stack stops rotating for good, the same as a dot tap.
+      if (!autoScroll && i !== index) { stopped = true; clearTimeout(timer); }
+      autoScroll = false;
       if (i !== index) mark(i);
     }, 90);
   }, { passive: true });
-  // Once a person swipes, the stack stops rotating for good, the same as a dot tap.
-  const takeOver = () => { stopped = true; clearTimeout(timer); };
-  scroller.addEventListener('touchstart', takeOver, { passive: true });
-  scroller.addEventListener('wheel', takeOver, { passive: true });
   const schedule = () => {
     clearTimeout(timer);
     if (stopped || paused || document.hidden) return;
@@ -612,8 +625,9 @@
     let raf = 0, x = 0, y = 0;
     const move = (e) => {
       const r = el.getBoundingClientRect();
-      x = e.clientX - r.left;
-      y = e.clientY - r.top;
+      const unscale = el.offsetWidth / r.width || 1;
+      x = (e.clientX - r.left) * unscale;
+      y = (e.clientY - r.top) * unscale;
       if (!raf) raf = requestAnimationFrame(() => { raf = 0; dot.style.transform = `translate3d(${x}px, ${y}px, 0)`; });
     };
     el.addEventListener('pointerenter', (e) => { move(e); el.classList.add('is-lit'); });

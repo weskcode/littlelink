@@ -421,8 +421,6 @@ dialog.sheet {
 dialog.sheet.glass { position: fixed; }
 dialog.sheet.glass { background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 60%), var(--glass-solid); }
 dialog.sheet::backdrop { background: var(--scrim); }
-dialog.sheet[open] { animation: sheet-up 300ms var(--ease-out); }
-@keyframes sheet-up { from { transform: translateY(48px); opacity: 0; } to { transform: none; opacity: 1; } }
 .sheet__body { position: relative; z-index: 2; max-height: inherit; overflow-y: auto; overscroll-behavior: contain; border-radius: inherit; padding: 0.6rem 1.25rem 1.25rem; }
 .sheet__grabber { width: 2.25rem; height: 0.3rem; border-radius: 1rem; background: var(--glass-rule); margin: 0 auto 0.9rem; }
 .sheet__head { display: flex; gap: 0.9rem; align-items: center; padding-right: 2.5rem; }
@@ -497,10 +495,8 @@ dialog.sheet[open] { animation: sheet-up 300ms var(--ease-out); }
   :where(:root:not(.framed)) .app__label { font-size: 0.8125rem; }
   :where(:root:not(.framed)) .dock-wrap { position: static; margin-top: 0; padding: 2.5rem 0 0; }
   :where(:root:not(.framed)) dialog.sheet { width: 100%; max-width: 25rem; margin: auto; }
-  :where(:root:not(.framed)) dialog.sheet[open] { animation-name: sheet-pop; }
   :where(:root:not(.framed)) .sheet__grabber { visibility: hidden; height: 0.4rem; margin-bottom: 0.5rem; }
 }
-@keyframes sheet-pop { from { transform: scale(0.95); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (max-width: 22rem) {
   .screen { padding-left: 0.75rem; padding-right: 0.75rem; }
   .apps { padding: 0; gap: 1.2rem 0.3rem; }
@@ -517,7 +513,6 @@ dialog.sheet[open] { animation: sheet-up 300ms var(--ease-out); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  dialog.sheet[open] { animation: none; }
   .stack__slide { transition: none; transform: none !important; }
   .app img, .dock img, .sheet__primary { transition: none; }
   .app:active img, .dock a:active img, .app:hover img, .dock a:hover img, .sheet__primary:active { transform: none; }
@@ -640,8 +635,7 @@ dialog.sheet[open] { animation: sheet-up 300ms var(--ease-out); }
   100% { opacity: 0; transform: scale(0.88); }
 }
 
-/* Sheet zoom: JavaScript runs the sheet animation, so the CSS one is off. */
-dialog.sheet[open] { animation: none; }
+/* Sheet zoom: JavaScript runs the sheet open and close animations. */
 .zoom-ghost {
   position: fixed;
   inset: auto;
@@ -666,7 +660,9 @@ dialog.sheet.glass.is-moving {
 
 /* Sheet drag: on phones, the whole sheet follows a finger down. Pinch zoom still works. */
 @media (max-width: 39.99rem) {
-  dialog.sheet { touch-action: pinch-zoom; }
+  dialog.sheet, .sheet__body { touch-action: pinch-zoom; }
+  /* A sheet taller than the screen keeps its own scrolling. */
+  .sheet__body.is-scrollable { touch-action: pan-y pinch-zoom; }
 }
 
 @media (prefers-reduced-motion: reduce) {
