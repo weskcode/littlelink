@@ -8,7 +8,7 @@
 :root {
   /* Native system fonts: SF Mono and SF Pro on Apple devices, system monospace
      and sans-serif elsewhere. Zero external font requests. */
-  --font-display: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-display: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
   --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -425,8 +425,8 @@ body::before {
   place-items: center;
   border-radius: 50%;
 }
-.stack__dots button::before { content: ""; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--glass-rule); transition: background-color 200ms var(--ease-out); }
-.stack__dots button[aria-current="true"]::before { background: var(--glass-ink); }
+.stack__dots button::before { content: ""; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--glass-muted); opacity: 0.45; transition: background-color 200ms var(--ease-out), opacity 200ms var(--ease-out); }
+.stack__dots button[aria-current="true"]::before { background: var(--glass-ink); opacity: 1; }
 
 /* App grid
    ------------------------------------------------------------------ */
@@ -519,11 +519,15 @@ body::before {
   letter-spacing: 0.01em;
   color: var(--label);
   text-shadow: var(--label-shadow);
-  opacity: 0.52;
+  opacity: 0.78;
   transition: opacity 200ms var(--ease-out);
 }
+:root[data-wall="ember"] .site-footer {
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
 .site-footer:hover,
-.site-footer:focus-within { opacity: 0.95; }
+.site-footer:focus-within { opacity: 1; }
 .site-footer a {
   color: inherit;
   text-decoration: none;
@@ -813,7 +817,7 @@ dialog.sheet.glass.is-moving {
   --ty: 0;
   --stage-color: #d6dbe3;
   --stage-image: radial-gradient(70% 60% at 50% 45%, #ebedf2 0%, #d2d7e0 100%);
-  --stage-ink: #3a404a;
+  --stage-ink: #272c34;
   --metal-hi: #c4c1ba;
   --metal: #6e6c67;
   --metal-lo: #2c2b29;
@@ -822,10 +826,10 @@ dialog.sheet.glass.is-moving {
   :root.framed {
     --stage-color: #0b0c10;
     --stage-image: radial-gradient(65% 55% at 50% 45%, #1d1f26 0%, #090a0d 100%);
-    --stage-ink: #d8dce3;
-    --metal-hi: #9a9892;
-    --metal: #4d4c49;
-    --metal-lo: #1b1b19;
+    --stage-ink: #e2e6ec;
+    --metal-hi: #a9a7a1;
+    --metal: #5c5a56;
+    --metal-lo: #2b2a28;
   }
 }
 .framed body {
@@ -926,7 +930,7 @@ dialog.sheet.glass.is-moving {
 .framed .screen::-webkit-scrollbar { display: none; }
 .framed .profile h1 { font-size: 2.18rem; }
 .framed .dock-wrap { padding-bottom: 1.5rem; }
-.framed .site-footer {
+:root.framed .site-footer {
   position: fixed;
   right: 1rem;
   bottom: 0.75rem;
@@ -935,10 +939,10 @@ dialog.sheet.glass.is-moving {
   padding: 0;
   color: var(--stage-ink);
   text-shadow: none;
-  opacity: 0.45;
+  opacity: 0.65;
 }
-.framed .site-footer:hover,
-.framed .site-footer:focus-within { opacity: 0.92; }
+:root.framed .site-footer:hover,
+:root.framed .site-footer:focus-within { opacity: 1; }
 
 /* Status bar with the Dynamic Island. Content scrolls under it, as on iOS. */
 .framed .status {

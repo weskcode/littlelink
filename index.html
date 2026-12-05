@@ -30,15 +30,17 @@
     var keys = Object.keys(walls);
     var wall = keys[Math.floor(Math.random() * keys.length)];
     var bars = document.querySelectorAll('meta[name="theme-color"]');
+    var stageBars = ['#d6dbe3', '#0b0c10'];
     document.documentElement.dataset.wall = wall;
-    bars[0].content = walls[wall][0];
-    bars[1].content = walls[wall][1];
 
     // Large screens show the home screen inside a phone. The phone scales to fit the window.
     var root = document.documentElement;
     var big = matchMedia('(min-width: 64rem) and (min-height: 44rem) and (hover: hover) and (pointer: fine)');
     var fit = function () {
       root.classList.toggle('framed', big.matches);
+      var colors = big.matches ? stageBars : walls[wall];
+      bars[0].content = colors[0];
+      bars[1].content = colors[1];
       if (!big.matches) return;
       var z = Math.min(1, (innerHeight - 72) / 886, (innerWidth - 72) / 430);
       root.style.setProperty('--z', z);
@@ -659,7 +661,7 @@
   if (!reduced) {
     document.addEventListener('pointermove', (e) => {
       if (e.pointerType !== 'mouse' || !document.documentElement.classList.contains('framed')) return;
-      if (device.contains(e.target)) { tilt(0, 0); return; }
+      if (device.contains(e.target) || e.target.closest('.site-footer')) { tilt(0, 0); return; }
       tilt((e.clientX / innerWidth - 0.5) * 2, (e.clientY / innerHeight - 0.5) * 2);
     });
     document.documentElement.addEventListener('mouseleave', () => tilt(0, 0));
