@@ -32,9 +32,11 @@ a { -webkit-touch-callout: none; }
   --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --icon: 4rem;
-  --radius-icon: 22.5%;
-  --icon-shadow: 0 2px 6px rgba(0, 0, 0, 0.22), 0 0 0 0.5px rgba(255, 255, 255, 0.25);
+  --icon: 3.75rem;
+  --radius-icon: 26%;
+  --icon-shadow: 0 3px 8px rgba(0, 0, 0, 0.22);
+  /* Continuous superellipse (n=4.4) matching Apple iOS squircle corners without sharp circular kinks. */
+  --squircle: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50,0 C97.2,0 100,2.8 100,50 C100,97.2 97.2,100 50,100 C2.8,100 0,97.2 0,50 C0,2.8 2.8,0 50,0Z'/></svg>");
   --on-hl: #ffffff;
 
   /* Pre-baked 80x80 2-bit indexed PNG grain tiles (shared IDAT compresses to ~2 KB gzip, zero CPU SVG filter cost). */
@@ -436,7 +438,23 @@ body::before {
   scroll-snap-stop: always;
 }
 .stack__slide:focus-visible { outline-offset: -3px; }
-.stack__slide img { width: 3.6rem; height: 3.6rem; border-radius: var(--radius-icon); box-shadow: var(--icon-shadow); }
+/* Apple continuous squircle icon frame: soft shadow lives on the wrapper so the mask never clips it. */
+.icon {
+  display: block;
+  width: min(100%, var(--icon));
+  aspect-ratio: 1;
+  border-radius: var(--radius-icon);
+  box-shadow: var(--icon-shadow);
+  flex-shrink: 0;
+  transition: transform 460ms var(--spring-bouncy);
+}
+.icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--radius-icon);
+}
+.stack__slide .icon { width: 3.5rem; height: 3.5rem; }
 .stack__eyebrow { margin: 0; font-family: var(--font-display); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); }
 .stack__name { margin: 0.1rem 0 0.15rem; font-size: 1.05rem; font-weight: 700; letter-spacing: -0.02em; }
 .stack__desc { margin: 0; font-size: 0.85rem; line-height: 1.4; color: var(--glass-muted); text-wrap: pretty; }
@@ -484,15 +502,6 @@ body::before {
   -webkit-tap-highlight-color: transparent;
   border-radius: 1rem;
 }
-.app img {
-  width: min(100%, var(--icon));
-  aspect-ratio: 1;
-  height: auto;
-  border-radius: var(--radius-icon);
-  box-shadow: var(--icon-shadow);
-  transition: transform 460ms var(--spring-bouncy);
-}
-.app:active img { transform: scale(0.9); }
 .app__label {
   max-width: 100%;
   font-size: 0.75rem;
@@ -533,17 +542,8 @@ body::before {
   border-radius: 2rem;
 }
 .dock a { position: relative; z-index: 2; display: flex; justify-content: center; border-radius: 1rem; -webkit-tap-highlight-color: transparent; }
-.dock img {
-  width: min(100%, var(--icon));
-  aspect-ratio: 1;
-  height: auto;
-  border-radius: var(--radius-icon);
-  box-shadow: var(--icon-shadow);
-  transition: transform 460ms var(--spring-bouncy);
-}
-.dock a:active img { transform: scale(0.9); }
 @media (hover: hover) {
-  .app:hover img, .dock a:hover img { transform: translateY(-2px); }
+  .app:hover .icon, .dock a:hover .icon { transform: translateY(-2px); }
 }
 /* Discrete footer: plain tiny text below the screen on phones, bottom-right corner on desktop. */
 .site-footer {
@@ -590,7 +590,7 @@ dialog.sheet::backdrop { background: var(--scrim); }
 .sheet__body { position: relative; z-index: 2; max-height: inherit; overflow-y: auto; overscroll-behavior: contain; border-radius: inherit; padding: 0.6rem 1.25rem 1.25rem; }
 .sheet__grabber { width: 2.25rem; height: 0.3rem; border-radius: 1rem; background: var(--glass-rule); margin: 0 auto 0.9rem; }
 .sheet__head { display: flex; gap: 0.9rem; align-items: center; padding-right: 2.5rem; }
-.sheet__head img { width: 4.5rem; height: 4.5rem; border-radius: var(--radius-icon); box-shadow: var(--icon-shadow); flex-shrink: 0; }
+.sheet__head .icon { width: 4.25rem; height: 4.25rem; }
 .sheet__head h2 { margin: 0; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
 .sheet__head h2:focus { outline: none; }
 .sheet__plat { margin: 0.15rem 0 0; font-family: var(--font-display); font-size: 0.72rem; color: var(--glass-muted); }
@@ -655,7 +655,7 @@ dialog.sheet::backdrop { background: var(--scrim); }
    so a tall window has no empty gap above the dock.
    ------------------------------------------------------------------ */
 @media (min-width: 40rem) {
-  :where(:root:not(.framed)) { --icon: 4.75rem; }
+  :where(:root:not(.framed)) { --icon: 4.25rem; }
   :where(:root:not(.framed)) .screen { max-width: 32rem; padding: 3.5rem 1.5rem; justify-content: center; }
   :where(:root:not(.framed)) .apps { gap: 1.75rem 0.75rem; }
   :where(:root:not(.framed)) .app__label { font-size: 0.8125rem; }
@@ -669,7 +669,7 @@ dialog.sheet::backdrop { background: var(--scrim); }
   .app__label { font-size: 0.6875rem; }
   .app__new { margin-right: 0.15rem; }
   .profile__avatar { width: 3.5rem; height: 3.5rem; }
-  .stack__slide img { width: 3rem; height: 3rem; }
+  .stack__slide .icon { width: 3rem; height: 3rem; }
   .dock { gap: 0.4rem; padding: 0.6rem; }
 }
 
@@ -680,8 +680,8 @@ dialog.sheet::backdrop { background: var(--scrim); }
 
 @media (prefers-reduced-motion: reduce) {
   .stack__slide { transition: none; transform: none !important; }
-  .app img, .dock img, .sheet__primary, .site-footer { transition: none; }
-  .app:active img, .dock a:active img, .app:hover img, .dock a:hover img, .sheet__primary:active { transform: none; }
+  .icon, .sheet__primary, .site-footer { transition: none; }
+  .app:active .icon, .dock a:active .icon, .app:hover .icon, .dock a:hover .icon, .sheet__primary:active { transform: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .glass, dialog.sheet.glass { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -732,7 +732,7 @@ dialog.sheet::backdrop { background: var(--scrim); }
   transform: translateX(-50%);
   transition: opacity 360ms var(--ease-out), transform 460ms var(--spring-bouncy);
 }
-.app:active img, .dock a:active img { transform: scale(0.9); transition-duration: 120ms; transition-timing-function: var(--ease-out); }
+.app:active .icon, .dock a:active .icon { transform: scale(0.9); transition-duration: 120ms; transition-timing-function: var(--ease-out); }
 .app:active::after, .dock a:active::after { opacity: 0.28; transform: translateX(-50%) scale(0.9); transition-duration: 120ms; transition-timing-function: var(--ease-out); }
 /* Scale only the inner slides on press so the blurred .stack glass panel never re-blurs per frame. */
 .stack:has(.stack__slide:active) .stack__slides { transform: scale(0.97); transition-duration: 140ms; transition-timing-function: var(--ease-out); }
@@ -792,6 +792,14 @@ dialog.sheet::backdrop { background: var(--scrim); }
   overflow: hidden;
 }
 .zoom-ghost::backdrop { display: none; }
+/* Drop circular border-radius when the continuous squircle mask is active so corners stay pure. */
+@supports ((mask: url(#a)) or (-webkit-mask: url(#a))) {
+  .icon img, .app::after, .dock a::after, .zoom-ghost {
+    border-radius: 0;
+    -webkit-mask: var(--squircle) center / 100% 100% no-repeat;
+    mask: var(--squircle) center / 100% 100% no-repeat;
+  }
+}
 /* Re-blurring the backdrop at a new scale every frame halves the frame rate on a phone.
    While the sheet moves, it drops the blur and doubles its tint, then the blur returns. */
 dialog.sheet.glass.is-moving {
@@ -808,9 +816,9 @@ dialog.sheet.glass.is-moving {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .app:active img, .dock a:active img, .stack:has(.stack__slide:active) .stack__slides { transform: none; }
+  .app:active .icon, .dock a:active .icon, .stack:has(.stack__slide:active) .stack__slides { transform: none; }
   .app:active::after, .dock a:active::after { transform: translateX(-50%); }
-  .app img, .dock img, .stack__slides { transition: none; }
+  .icon, .stack__slides { transition: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .glass__light { display: none; }
