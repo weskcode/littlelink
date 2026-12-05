@@ -297,6 +297,7 @@ body::before {
   display: flex;
   flex-direction: column;
 }
+.stack__dots[hidden] { display: none; }
 .stack__dots button {
   width: 1.6rem;
   height: 1.6rem;
@@ -369,7 +370,9 @@ body::before {
   bottom: 0;
   margin-top: auto;
   padding: 2rem 0 max(0.75rem, env(safe-area-inset-bottom));
+  pointer-events: none; /* the clear band above the dock must not catch taps meant for the apps under it */
 }
+.dock, .dock-wrap footer { pointer-events: auto; }
 .dock {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -390,12 +393,15 @@ body::before {
 @media (hover: hover) {
   .app:hover img, .dock a:hover img { transform: translateY(-2px); }
 }
+/* A small solid pill keeps the footer readable on every wallpaper. */
 .dock-wrap footer {
-  margin-top: 0.7rem;
-  text-align: center;
+  width: fit-content;
+  margin: 0.7rem auto 0;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  background: var(--glass-solid);
   font-size: 0.75rem;
-  color: var(--label);
-  text-shadow: var(--label-shadow);
+  color: var(--glass-ink);
 }
 .dock-wrap footer a { color: inherit; }
 
@@ -407,15 +413,17 @@ dialog.sheet {
   width: calc(100% - 1rem);
   max-width: 28rem;
   margin: auto auto max(0.5rem, env(safe-area-inset-bottom));
+  max-height: calc(100dvh - 1rem);
   border-radius: 2rem;
   color: var(--glass-ink);
   overflow: visible;
 }
+dialog.sheet.glass { position: fixed; }
 dialog.sheet.glass { background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 60%), var(--glass-solid); }
 dialog.sheet::backdrop { background: var(--scrim); }
 dialog.sheet[open] { animation: sheet-up 300ms var(--ease-out); }
 @keyframes sheet-up { from { transform: translateY(48px); opacity: 0; } to { transform: none; opacity: 1; } }
-.sheet__body { position: relative; z-index: 2; padding: 0.6rem 1.25rem 1.25rem; }
+.sheet__body { position: relative; z-index: 2; max-height: inherit; overflow-y: auto; overscroll-behavior: contain; border-radius: inherit; padding: 0.6rem 1.25rem 1.25rem; }
 .sheet__grabber { width: 2.25rem; height: 0.3rem; border-radius: 1rem; background: var(--glass-rule); margin: 0 auto 0.9rem; }
 .sheet__head { display: flex; gap: 0.9rem; align-items: center; padding-right: 2.5rem; }
 .sheet__head img { width: 4.5rem; height: 4.5rem; border-radius: var(--radius-icon); box-shadow: var(--icon-shadow); flex-shrink: 0; }
