@@ -15,30 +15,32 @@
 <meta name="theme-color" content="#6e9dbb" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#10283b" media="(prefers-color-scheme: dark)">
 <script>
-  // The wallpaper follows the visitor's local time of day. The browser bar color matches the top of the wallpaper.
+  // Pick a random wallpaper on each load. The browser bar color matches the top of the wallpaper.
   (function () {
     var walls = {
-      ember:   ['#ffd3bb', '#c9301f'],
-      glacier: ['#6e9dbb', '#10283b'],
-      dusk:    ['#e4ebfe', '#10175f'],
-      paper:   ['#fbf6ed', '#252420']
+      ember:    ['#ffd3bb', '#c9301f'],
+      glacier:  ['#6e9dbb', '#10283b'],
+      dusk:     ['#e4ebfe', '#10175f'],
+      paper:    ['#fbf6ed', '#252420'],
+      meadow:   ['#d7e8d8', '#0c2419'],
+      amethyst: ['#ebe4fb', '#1b1036'],
+      dune:     ['#f6e9d2', '#2b1c0e'],
+      lagoon:   ['#d5f0ed', '#082429']
     };
+    var keys = Object.keys(walls);
+    var wall = keys[Math.floor(Math.random() * keys.length)];
     var bars = document.querySelectorAll('meta[name="theme-color"]');
-    window.setWall = function () {
-      var h = new Date().getHours();
-      var wall = h >= 5 && h < 10 ? 'ember' : h >= 10 && h < 16 ? 'glacier' : h >= 16 && h < 20 ? 'dusk' : 'paper';
-      if (document.documentElement.dataset.wall === wall) return;
-      document.documentElement.dataset.wall = wall;
-      bars[0].content = walls[wall][0];
-      bars[1].content = walls[wall][1];
-    };
-    window.setWall();
+    var stageBars = ['#d6dbe3', '#0b0c10'];
+    document.documentElement.dataset.wall = wall;
 
     // Large screens show the home screen inside a phone. The phone scales to fit the window.
     var root = document.documentElement;
     var big = matchMedia('(min-width: 64rem) and (min-height: 44rem) and (hover: hover) and (pointer: fine)');
     var fit = function () {
       root.classList.toggle('framed', big.matches);
+      var colors = big.matches ? stageBars : walls[wall];
+      bars[0].content = colors[0];
+      bars[1].content = colors[1];
       if (!big.matches) return;
       var z = Math.min(1, (innerHeight - 72) / 886, (innerWidth - 72) / 430);
       root.style.setProperty('--z', z);
@@ -56,10 +58,6 @@
 <meta property="og:url" content="https://weskcode.github.io/littlelink/">
 <meta property="og:image" content="https://weskcode.github.io/littlelink/images/avatar@2x.png">
 <meta name="twitter:card" content="summary">
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;700&family=Tinos:wght@700&display=swap" rel="stylesheet">
 
 <link rel="stylesheet" href="css/reset.css">
 <link rel="stylesheet" href="css/ship.css">
@@ -133,10 +131,11 @@
       <a href="https://www.linkedin.com/in/wesley-keetch/" target="_blank" rel="noopener" aria-label="LinkedIn"><img src="images/social/linkedin.svg" alt="" width="64" height="64"></a>
       <a href="mailto:wesleyk@duck.com" data-app="mail" aria-label="Email"><img src="images/social/mail.svg" alt="" width="64" height="64"></a>
     </nav>
-    <footer><a href="privacy.html">Privacy</a> &middot; built with <a href="https://littlelink.io" target="_blank" rel="noopener">LittleLink</a></footer>
   </div>
 </div>
 </div>
+
+<footer class="site-footer"><a href="privacy.html">Privacy</a> &middot; built with <a href="https://littlelink.io" target="_blank" rel="noopener">LittleLink</a></footer>
 
 <!-- App sheets. Each icon links straight to its main page; with JavaScript, a tap opens the sheet. -->
 <dialog class="glass sheet" id="sheet-cheatsheet" aria-labelledby="t-cheatsheet"><div class="sheet__body">
@@ -256,7 +255,6 @@
     const now = new Date();
     clock.textContent = 'NYC · ' + fmt.format(now);
     statusTime.textContent = (now.getHours() % 12 || 12) + ':' + String(now.getMinutes()).padStart(2, '0');
-    window.setWall();
   };
   tick();
   setInterval(tick, 30000);
@@ -575,7 +573,7 @@
     scroller.scrollTop = index * h;
   };
   fit();
-  // Web fonts swap in after first paint and change text height, not width.
+  // System fonts can settle after first paint and change text height, not width.
   if (document.fonts) document.fonts.ready.then(fit);
   let lastW = stack.offsetWidth;
   new ResizeObserver(() => { if (stack.offsetWidth !== lastW) { lastW = stack.offsetWidth; fit(); } }).observe(stack);
@@ -663,7 +661,7 @@
   if (!reduced) {
     document.addEventListener('pointermove', (e) => {
       if (e.pointerType !== 'mouse' || !document.documentElement.classList.contains('framed')) return;
-      if (device.contains(e.target)) { tilt(0, 0); return; }
+      if (device.contains(e.target) || e.target.closest('.site-footer')) { tilt(0, 0); return; }
       tilt((e.clientX / innerWidth - 0.5) * 2, (e.clientY / innerHeight - 0.5) * 2);
     });
     document.documentElement.addEventListener('mouseleave', () => tilt(0, 0));

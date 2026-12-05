@@ -1,15 +1,15 @@
 /*
- * Home screen theme: Liquid Glass widgets and an app grid on a wallpaper that follows the time of day.
- * Times for the name, Inter Tight for everything else.
+ * Home screen theme: Liquid Glass widgets and an app grid on a randomized wallpaper.
+ * SF Mono for display headings and metadata, SF Pro for everything else.
  */
 
 /* Custom properties
    ------------------------------------------------------------------ */
 :root {
-  /* Times is a system font on Apple and Windows. Tinos is a Times-compatible
-     fallback, and the browser fetches it only where Times is missing. */
-  --font-display: "Times New Roman", Times, "Tinos", serif;
-  --font-body: "Inter Tight", ui-sans-serif, sans-serif;
+  /* Native system fonts: SF Mono and SF Pro on Apple devices, system monospace
+     and sans-serif elsewhere. Zero external font requests. */
+  --font-display: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --icon: 4rem;
@@ -54,8 +54,8 @@
 }
 
 /* ---------- Wallpapers (light, then dark) ----------
-   The home page script picks one by the visitor's local time:
-   Ember 5:00-9:59, Glacier 10:00-15:59, Dusk 16:00-19:59, Paper 20:00-4:59.
+   The home page script picks one at random on each page load:
+   Ember, Glacier, Dusk, Paper, Meadow, Amethyst, Dune, Lagoon.
    Without the script, Glacier shows. */
 /* Ember: the brand red. Coral sunrise in light mode, deep ember in dark mode. */
 :root[data-wall="ember"] {
@@ -170,6 +170,118 @@
   }
 }
 
+/* Meadow: Pacific sage mist in light mode, deep emerald pine in dark mode. */
+:root[data-wall="meadow"] {
+  --wall-color: #7ca386;
+  --wall-image: var(--grain-strong), var(--grain-ink), linear-gradient(122deg, rgba(242, 250, 243, 0) 40%, rgba(242, 250, 243, 0.82) 58%, rgba(242, 250, 243, 0) 78%), linear-gradient(165deg, #d7e8d8 0%, #99bf9f 36%, #669474 70%, #b8d3bc 100%);
+  --wall-size: 180px 180px, 160px 160px, 100% 100%, 100% 100%;
+  --label: #101b14;
+  --label-shadow: 0 1px 1px rgba(255, 255, 255, 0.35);
+  --accent: #114326;
+  --new-dot: #101b14;
+  --glass-ink: #101b14;
+  --glass-muted: #354a3d;
+  --glass-tint: rgba(240, 248, 241, 0.44);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-wall="meadow"] {
+    --wall-color: #0b2218;
+    --wall-image: var(--grain-strong), radial-gradient(85% 48% at 78% 12%, rgba(110, 210, 155, 0.24), rgba(110, 210, 155, 0) 70%), linear-gradient(165deg, #0c2419 0%, #15402c 42%, #1f5a3e 68%, #07140e 100%);
+    --wall-size: 180px 180px, 100% 100%, 100% 100%;
+    --label: #ffffff;
+    --label-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+    --accent: #9ce0b8;
+    --new-dot: #ffffff;
+    --glass-ink: #ffffff;
+    --glass-muted: rgba(255, 255, 255, 0.78);
+    --glass-tint: rgba(8, 24, 17, 0.38);
+  }
+}
+
+/* Amethyst: soft lavender silk in light mode, midnight velvet plum in dark mode. */
+:root[data-wall="amethyst"] {
+  --wall-color: #b49ee6;
+  --wall-image: var(--grain), radial-gradient(75% 45% at 15% 15%, rgba(255, 232, 248, 0.85), rgba(255, 232, 248, 0) 70%), linear-gradient(165deg, #ebe4fb 0%, #cab8f2 40%, #a58cde 74%, #dfd2f9 100%);
+  --wall-size: 160px 160px, 100% 100%, 100% 100%;
+  --label: #191326;
+  --label-shadow: 0 1px 1px rgba(255, 255, 255, 0.35);
+  --accent: #4c278f;
+  --new-dot: #4c278f;
+  --glass-ink: #191326;
+  --glass-muted: #453b59;
+  --glass-tint: rgba(247, 243, 255, 0.44);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-wall="amethyst"] {
+    --wall-color: #180e30;
+    --wall-image: var(--grain), radial-gradient(85% 50% at 80% 15%, rgba(186, 132, 255, 0.28), rgba(186, 132, 255, 0) 70%), linear-gradient(168deg, #1b1036 0%, #311c63 42%, #4a2a8c 68%, #0e071c 100%);
+    --wall-size: 160px 160px, 100% 100%, 100% 100%;
+    --label: #ffffff;
+    --label-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+    --accent: #d8beff;
+    --new-dot: #ffffff;
+    --glass-ink: #ffffff;
+    --glass-muted: rgba(255, 255, 255, 0.78);
+    --glass-tint: rgba(18, 10, 34, 0.38);
+  }
+}
+
+/* Dune: sunlit desert sand in light mode, espresso amber twilight in dark mode. */
+:root[data-wall="dune"] {
+  --wall-color: #dab784;
+  --wall-image: var(--grain-ink), linear-gradient(125deg, rgba(255, 250, 240, 0) 38%, rgba(255, 250, 240, 0.78) 56%, rgba(255, 250, 240, 0) 76%), linear-gradient(170deg, #f6e9d2 0%, #e6c695 40%, #cf9e60 74%, #eedac0 100%);
+  --wall-size: 160px 160px, 100% 100%, 100% 100%;
+  --label: #1f1810;
+  --label-shadow: 0 1px 1px rgba(255, 255, 255, 0.35);
+  --accent: #7a4508;
+  --new-dot: #7a4508;
+  --glass-ink: #1f1810;
+  --glass-muted: #524436;
+  --glass-tint: rgba(253, 247, 237, 0.46);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-wall="dune"] {
+    --wall-color: #24160a;
+    --wall-image: var(--grain), radial-gradient(90% 50% at 75% 8%, rgba(240, 178, 96, 0.28), rgba(240, 178, 96, 0) 70%), linear-gradient(170deg, #2b1c0e 0%, #4d3015 40%, #6e451d 68%, #140c06 100%);
+    --wall-size: 160px 160px, 100% 100%, 100% 100%;
+    --label: #ffffff;
+    --label-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+    --accent: #f5cc89;
+    --new-dot: #ffffff;
+    --glass-ink: #ffffff;
+    --glass-muted: rgba(255, 255, 255, 0.78);
+    --glass-tint: rgba(28, 18, 10, 0.38);
+  }
+}
+
+/* Lagoon: sea-glass aqua in light mode, deep oceanic teal in dark mode. */
+:root[data-wall="lagoon"] {
+  --wall-color: #70bab6;
+  --wall-image: var(--grain-strong), var(--grain-ink), linear-gradient(116deg, rgba(238, 252, 250, 0) 40%, rgba(238, 252, 250, 0.85) 58%, rgba(238, 252, 250, 0) 78%), linear-gradient(165deg, #d5f0ed 0%, #86ccc7 38%, #4da3a0 70%, #c8eae7 100%);
+  --wall-size: 180px 180px, 160px 160px, 100% 100%, 100% 100%;
+  --label: #0d1c1e;
+  --label-shadow: 0 1px 1px rgba(255, 255, 255, 0.3);
+  --accent: #084246;
+  --new-dot: #0d1c1e;
+  --glass-ink: #0d1c1e;
+  --glass-muted: #334a4d;
+  --glass-tint: rgba(238, 250, 249, 0.44);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-wall="lagoon"] {
+    --wall-color: #072025;
+    --wall-image: var(--grain-strong), radial-gradient(85% 48% at 78% 12%, rgba(102, 224, 218, 0.25), rgba(102, 224, 218, 0) 70%), linear-gradient(165deg, #082429 0%, #0f434a 42%, #18646d 68%, #041216 100%);
+    --wall-size: 180px 180px, 100% 100%, 100% 100%;
+    --label: #ffffff;
+    --label-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+    --accent: #8de4df;
+    --new-dot: #ffffff;
+    --glass-ink: #ffffff;
+    --glass-muted: rgba(255, 255, 255, 0.78);
+    --glass-tint: rgba(6, 24, 28, 0.38);
+  }
+}
+
 /* Base
    ------------------------------------------------------------------ */
 html, body { overflow-x: clip; }
@@ -245,15 +357,19 @@ body::before {
 .profile h1 {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(2.3625rem, 10.85vw, 2.8rem);
-  line-height: 0.95;
+  font-weight: 600;
+  font-size: clamp(1.65rem, 8.2vw, 2.25rem);
+  line-height: 0.98;
   letter-spacing: -0.04em;
+  word-spacing: -0.25em;
+  text-transform: lowercase;
   overflow-wrap: anywhere;
 }
 .profile__time {
   margin: 0;
-  font-size: 0.75rem;
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
   color: var(--glass-muted);
   display: flex;
   align-items: center;
@@ -285,7 +401,7 @@ body::before {
 .stack__slide:not(.is-active) { opacity: 0; transform: translateY(10px) scale(0.98); visibility: hidden; }
 .stack__slide.is-active { transition-delay: 0s; }
 .stack__slide img { width: 3.6rem; height: 3.6rem; border-radius: var(--radius-icon); box-shadow: var(--icon-shadow); }
-.stack__eyebrow { margin: 0; font-size: 0.7rem; text-transform: uppercase; color: var(--accent); }
+.stack__eyebrow { margin: 0; font-family: var(--font-display); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); }
 .stack__name { margin: 0.1rem 0 0.15rem; font-size: 1.05rem; font-weight: 700; letter-spacing: -0.02em; }
 .stack__desc { margin: 0; font-size: 0.85rem; line-height: 1.4; color: var(--glass-muted); text-wrap: pretty; }
 .stack__dots {
@@ -309,8 +425,8 @@ body::before {
   place-items: center;
   border-radius: 50%;
 }
-.stack__dots button::before { content: ""; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--glass-rule); transition: background-color 200ms var(--ease-out); }
-.stack__dots button[aria-current="true"]::before { background: var(--glass-ink); }
+.stack__dots button::before { content: ""; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--glass-muted); opacity: 0.45; transition: background-color 200ms var(--ease-out), opacity 200ms var(--ease-out); }
+.stack__dots button[aria-current="true"]::before { background: var(--glass-ink); opacity: 1; }
 
 /* App grid
    ------------------------------------------------------------------ */
@@ -346,7 +462,7 @@ body::before {
   font-size: 0.75rem;
   font-weight: 600;
   line-height: 1.2;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
   text-shadow: var(--label-shadow);
   white-space: nowrap;
   overflow: hidden;
@@ -369,11 +485,11 @@ body::before {
   position: sticky;
   bottom: 0;
   margin-top: auto;
-  padding: 2rem 0 max(0.75rem, env(safe-area-inset-bottom));
+  padding: 2rem 0 max(1rem, env(safe-area-inset-bottom));
   pointer-events: none; /* the clear band above the dock must not catch taps meant for the apps under it */
 }
-.dock, .dock-wrap footer { pointer-events: auto; }
 .dock {
+  pointer-events: auto;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.55rem;
@@ -393,17 +509,31 @@ body::before {
 @media (hover: hover) {
   .app:hover img, .dock a:hover img { transform: translateY(-2px); }
 }
-/* A small solid pill keeps the footer readable on every wallpaper. */
-.dock-wrap footer {
+/* Discrete footer: plain tiny text below the screen on phones, bottom-right corner on desktop. */
+.site-footer {
   width: fit-content;
-  margin: 0.7rem auto 0;
-  padding: 0.2rem 0.7rem;
-  border-radius: 999px;
-  background: var(--glass-solid);
-  font-size: 0.75rem;
-  color: var(--glass-ink);
+  margin: 0.5rem auto max(1rem, env(safe-area-inset-bottom));
+  padding: 0.25rem 0.5rem;
+  font-family: var(--font-body);
+  font-size: 0.625rem;
+  letter-spacing: 0.01em;
+  color: var(--label);
+  text-shadow: var(--label-shadow);
+  opacity: 0.78;
+  transition: opacity 200ms var(--ease-out);
 }
-.dock-wrap footer a { color: inherit; }
+:root[data-wall="ember"] .site-footer {
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+.site-footer:hover,
+.site-footer:focus-within { opacity: 1; }
+.site-footer a {
+  color: inherit;
+  text-decoration: none;
+}
+.site-footer a:hover,
+.site-footer a:focus-visible { text-decoration: underline; text-underline-offset: 2px; }
 
 /* Sheets
    ------------------------------------------------------------------ */
@@ -427,7 +557,7 @@ dialog.sheet::backdrop { background: var(--scrim); }
 .sheet__head img { width: 4.5rem; height: 4.5rem; border-radius: var(--radius-icon); box-shadow: var(--icon-shadow); flex-shrink: 0; }
 .sheet__head h2 { margin: 0; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
 .sheet__head h2:focus { outline: none; }
-.sheet__plat { margin: 0.15rem 0 0; font-size: 0.75rem; color: var(--glass-muted); }
+.sheet__plat { margin: 0.15rem 0 0; font-family: var(--font-display); font-size: 0.72rem; color: var(--glass-muted); }
 .sheet__desc { margin: 0.9rem 0 1rem; font-size: 0.95rem; line-height: 1.45; color: var(--glass-muted); text-wrap: pretty; }
 .sheet__primary {
   display: flex;
@@ -514,7 +644,7 @@ dialog.sheet::backdrop { background: var(--scrim); }
 
 @media (prefers-reduced-motion: reduce) {
   .stack__slide { transition: none; transform: none !important; }
-  .app img, .dock img, .sheet__primary { transition: none; }
+  .app img, .dock img, .sheet__primary, .site-footer { transition: none; }
   .app:active img, .dock a:active img, .app:hover img, .dock a:hover img, .sheet__primary:active { transform: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
@@ -685,18 +815,38 @@ dialog.sheet.glass.is-moving {
 :root.framed {
   --tx: 0;
   --ty: 0;
-  --metal-hi: #8a7282;
-  --metal: #4a3341;
-  --metal-lo: #22161e;
+  --stage-color: #d6dbe3;
+  --stage-image: radial-gradient(70% 60% at 50% 45%, #ebedf2 0%, #d2d7e0 100%);
+  --stage-ink: #272c34;
+  --metal-hi: #c4c1ba;
+  --metal: #6e6c67;
+  --metal-lo: #2c2b29;
+}
+@media (prefers-color-scheme: dark) {
+  :root.framed {
+    --stage-color: #0b0c10;
+    --stage-image: radial-gradient(65% 55% at 50% 45%, #1d1f26 0%, #090a0d 100%);
+    --stage-ink: #e2e6ec;
+    --metal-hi: #a9a7a1;
+    --metal: #5c5a56;
+    --metal-lo: #2b2a28;
+  }
 }
 .framed body {
   height: 100dvh;
   overflow: hidden;
   display: grid;
   place-items: center;
+  background: var(--stage-color);
 }
-/* Around the phone: the same wallpaper, blurred and dimmed. */
-.framed body::before { inset: -3rem; filter: blur(26px) brightness(0.72) saturate(1.15); }
+/* Around the phone: a calm neutral studio backdrop so the phone and wallpaper stand out. */
+.framed body::before {
+  inset: 0;
+  background-color: var(--stage-color);
+  background-image: var(--stage-image);
+  background-size: 100% 100%;
+  filter: none;
+}
 
 .framed .device {
   display: block;
@@ -778,8 +928,21 @@ dialog.sheet.glass.is-moving {
   background-size: var(--wall-size);
 }
 .framed .screen::-webkit-scrollbar { display: none; }
-.framed .profile h1 { font-size: 2.65rem; }
-.framed .dock-wrap { padding-bottom: 1.25rem; }
+.framed .profile h1 { font-size: 2.18rem; }
+.framed .dock-wrap { padding-bottom: 1.5rem; }
+:root.framed .site-footer {
+  position: fixed;
+  right: 1rem;
+  bottom: 0.75rem;
+  z-index: 4;
+  margin: 0;
+  padding: 0;
+  color: var(--stage-ink);
+  text-shadow: none;
+  opacity: 0.65;
+}
+:root.framed .site-footer:hover,
+:root.framed .site-footer:focus-within { opacity: 1; }
 
 /* Status bar with the Dynamic Island. Content scrolls under it, as on iOS. */
 .framed .status {
@@ -794,6 +957,7 @@ dialog.sheet.glass.is-moving {
   padding: 0 2rem 0 2.4rem;
   color: var(--label);
   font: 600 1.05rem/1 var(--font-body);
+  font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
 }
 .framed .status__island {
@@ -861,10 +1025,11 @@ dialog.sheet.glass.is-moving {
   padding-bottom: 1rem;
   border-bottom: 1px solid var(--glass-rule);
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(2.25rem, 9vw, 2.75rem);
-  line-height: 0.95;
+  font-weight: 600;
+  font-size: clamp(1.75rem, 7.5vw, 2.25rem);
+  line-height: 1;
   letter-spacing: -0.04em;
+  word-spacing: -0.2em;
 }
 .container-left section + section { margin-top: 1.75rem; }
 .container-left h2 {
@@ -880,7 +1045,6 @@ dialog.sheet.glass.is-moving {
   line-height: 1.6;
   color: var(--glass-muted);
 }
-.container-left code { font-size: 0.85em; }
 .container-left section a { color: var(--glass-ink); text-underline-offset: 2px; }
 .container-left section a:hover,
 .container-left section a:focus-visible { color: var(--accent); }
