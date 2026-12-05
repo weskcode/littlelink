@@ -340,7 +340,7 @@ body::before {
   pointer-events: none;
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass { background: var(--glass-solid); }
+  .glass, .site-footer { background: var(--glass-solid); }
 }
 
 /* Widgets
@@ -485,11 +485,11 @@ body::before {
   position: sticky;
   bottom: 0;
   margin-top: auto;
-  padding: 2rem 0 max(0.75rem, env(safe-area-inset-bottom));
+  padding: 2rem 0 max(1rem, env(safe-area-inset-bottom));
   pointer-events: none; /* the clear band above the dock must not catch taps meant for the apps under it */
 }
-.dock, .dock-wrap footer { pointer-events: auto; }
 .dock {
+  pointer-events: auto;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.55rem;
@@ -509,17 +509,30 @@ body::before {
 @media (hover: hover) {
   .app:hover img, .dock a:hover img { transform: translateY(-2px); }
 }
-/* A small solid pill keeps the footer readable on every wallpaper. */
-.dock-wrap footer {
+/* Discrete footer: below the home screen on mobile, bottom-right corner outside the phone on desktop. */
+.site-footer {
   width: fit-content;
-  margin: 0.7rem auto 0;
-  padding: 0.2rem 0.7rem;
+  margin: 0.5rem auto max(1rem, env(safe-area-inset-bottom));
+  padding: 0.25rem 0.65rem;
   border-radius: 999px;
-  background: var(--glass-solid);
-  font-size: 0.75rem;
-  color: var(--glass-ink);
+  background: var(--glass-tint);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+  border: 1px solid var(--glass-rule);
+  font-family: var(--font-display);
+  font-size: 0.6875rem;
+  color: var(--glass-muted);
+  opacity: 0.75;
+  transition: opacity 200ms var(--ease-out);
 }
-.dock-wrap footer a { color: inherit; }
+.site-footer:hover,
+.site-footer:focus-within { opacity: 1; }
+.site-footer a {
+  color: var(--glass-ink);
+  text-decoration: none;
+}
+.site-footer a:hover,
+.site-footer a:focus-visible { text-decoration: underline; text-underline-offset: 2px; }
 
 /* Sheets
    ------------------------------------------------------------------ */
@@ -630,11 +643,11 @@ dialog.sheet::backdrop { background: var(--scrim); }
 
 @media (prefers-reduced-motion: reduce) {
   .stack__slide { transition: none; transform: none !important; }
-  .app img, .dock img, .sheet__primary { transition: none; }
+  .app img, .dock img, .sheet__primary, .site-footer { transition: none; }
   .app:active img, .dock a:active img, .app:hover img, .dock a:hover img, .sheet__primary:active { transform: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .glass, dialog.sheet.glass { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .glass, dialog.sheet.glass, .site-footer { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
 /* =========================================================================
@@ -895,7 +908,17 @@ dialog.sheet.glass.is-moving {
 }
 .framed .screen::-webkit-scrollbar { display: none; }
 .framed .profile h1 { font-size: 2.18rem; }
-.framed .dock-wrap { padding-bottom: 1.25rem; }
+.framed .dock-wrap { padding-bottom: 1.5rem; }
+.framed .site-footer {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1rem;
+  z-index: 4;
+  margin: 0;
+  opacity: 0.65;
+}
+.framed .site-footer:hover,
+.framed .site-footer:focus-within { opacity: 1; }
 
 /* Status bar with the Dynamic Island. Content scrolls under it, as on iOS. */
 .framed .status {
