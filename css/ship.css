@@ -83,9 +83,9 @@ a { -webkit-touch-callout: none; }
    Without the script, Glacier shows. */
 /* Ember: the brand red. Coral sunrise in light mode, deep ember in dark mode. */
 :root[data-wall="ember"] {
-  --wall-color: #f0533d;
-  --wall-image: var(--grain), linear-gradient(170deg, #ffd3bb 0%, #ff9b7b 34%, #f0533d 68%, #c4221f 100%);
-  --wall-size: 80px 80px, 100% 100%;
+  --wall-color: #f6b29a;
+  --wall-image: var(--grain), radial-gradient(95% 58% at 50% 54%, rgba(240, 83, 61, 0.72), rgba(255, 155, 123, 0.35) 58%, rgba(246, 178, 154, 0) 92%), linear-gradient(170deg, #f6b29a 0%, #ffb598 35%, #f58c73 68%, #f6b29a 100%);
+  --wall-size: 80px 80px, 100% 100%, 100% 100%;
   --label: #1f1a17;
   --label-shadow: 0 1px 1px rgba(255, 255, 255, 0.35);
   --accent: #b3131b;
@@ -93,8 +93,8 @@ a { -webkit-touch-callout: none; }
 }
 @media (prefers-color-scheme: dark) {
   :root[data-wall="ember"] {
-    --wall-color: #6e0d18;
-    --wall-image: var(--grain), radial-gradient(90% 50% at 80% 0%, rgba(255, 140, 80, 0.35), rgba(255, 140, 80, 0) 70%), linear-gradient(170deg, #c9301f 0%, #9a1219 34%, #5e0b15 68%, #1f0508 100%);
+    --wall-color: #3d0910;
+    --wall-image: var(--grain), radial-gradient(85% 48% at 75% 24%, rgba(255, 120, 68, 0.36), rgba(255, 120, 68, 0) 70%), linear-gradient(170deg, #3d0910 0%, #9a181c 36%, #680d16 70%, #3d0910 100%);
     --wall-size: 80px 80px, 100% 100%, 100% 100%;
     --label: #ffffff;
     --label-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
@@ -104,8 +104,8 @@ a { -webkit-touch-callout: none; }
 }
 /* Glacier: grainy steel blue with a pale light sweep (Wes's reference image). */
 :root:not([data-wall]), :root[data-wall="glacier"] {
-  --wall-color: #7aa6c2;
-  --wall-image: var(--grain-mix), linear-gradient(118deg, rgba(240, 247, 249, 0) 42%, rgba(240, 247, 249, 0.85) 60%, rgba(240, 247, 249, 0) 80%), linear-gradient(165deg, #6e9dbb 0%, #4c84aa 38%, #8db5cb 62%, #dce9ef 100%);
+  --wall-color: #8bb4cc;
+  --wall-image: var(--grain-mix), radial-gradient(78% 58% at 54% 52%, rgba(240, 247, 249, 0.62), rgba(240, 247, 249, 0) 72%), linear-gradient(165deg, #8bb4cc 0%, #588eb1 38%, #7ba6c0 72%, #8bb4cc 100%);
   --wall-size: 80px 80px, 100% 100%, 100% 100%;
   --label: #111418;
   --label-shadow: 0 1px 1px rgba(255, 255, 255, 0.25);
@@ -117,8 +117,8 @@ a { -webkit-touch-callout: none; }
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-wall]), :root[data-wall="glacier"] {
-    --wall-color: #0f2738;
-    --wall-image: var(--grain-strong), linear-gradient(118deg, rgba(150, 195, 220, 0) 42%, rgba(150, 195, 220, 0.3) 60%, rgba(150, 195, 220, 0) 80%), linear-gradient(165deg, #10283b 0%, #173f5c 42%, #285f82 62%, #0a1724 100%);
+    --wall-color: #0e2436;
+    --wall-image: var(--grain-strong), radial-gradient(75% 56% at 55% 52%, rgba(150, 195, 220, 0.28), rgba(150, 195, 220, 0) 72%), linear-gradient(165deg, #0e2436 0%, #173f5c 42%, #285f82 66%, #0e2436 100%);
     --wall-size: 80px 80px, 100% 100%, 100% 100%;
     --label: #ffffff;
     --label-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
@@ -133,7 +133,7 @@ a { -webkit-touch-callout: none; }
 /* Paper: the warm editorial palette. Paper 50 canvas, Graphite ink, Coral accent, Indigo actions. */
 :root[data-wall="paper"] {
   --wall-color: #F3F1EC;
-  --wall-image: var(--grain-ink), radial-gradient(70% 40% at 0% 0%, rgba(228, 235, 254, 0.9), rgba(228, 235, 254, 0) 70%), radial-gradient(70% 45% at 100% 100%, rgba(255, 228, 222, 0.95), rgba(255, 228, 222, 0) 70%), linear-gradient(180deg, #FBF6ED 0%, #F3F1EC 45%, #EDEBE6 100%);
+  --wall-image: var(--grain-ink), radial-gradient(65% 38% at 12% 16%, rgba(228, 235, 254, 0.85), rgba(228, 235, 254, 0) 70%), radial-gradient(65% 42% at 88% 82%, rgba(255, 228, 222, 0.9), rgba(255, 228, 222, 0) 70%), linear-gradient(180deg, #F3F1EC 0%, #FBF6ED 45%, #F3F1EC 100%);
   --wall-size: 80px 80px, 100% 100%, 100% 100%, 100% 100%;
   --label: #1F1E1C;
   --label-shadow: none;
@@ -153,7 +153,7 @@ a { -webkit-touch-callout: none; }
 @media (prefers-color-scheme: dark) {
   :root[data-wall="paper"] {
     --wall-color: #1F1E1C;
-    --wall-image: var(--grain), radial-gradient(80% 40% at 100% 100%, rgba(177, 67, 44, 0.28), rgba(177, 67, 44, 0) 70%), radial-gradient(70% 35% at 0% 0%, rgba(58, 79, 209, 0.18), rgba(58, 79, 209, 0) 70%), linear-gradient(180deg, #252420 0%, #1F1E1C 100%);
+    --wall-image: var(--grain), radial-gradient(72% 38% at 88% 82%, rgba(177, 67, 44, 0.28), rgba(177, 67, 44, 0) 70%), radial-gradient(65% 34% at 12% 16%, rgba(58, 79, 209, 0.18), rgba(58, 79, 209, 0) 70%), linear-gradient(180deg, #1F1E1C 0%, #262521 50%, #1F1E1C 100%);
     --label: #F3F1EC;
     --label-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
     --accent: #EC7E65;
@@ -174,9 +174,9 @@ a { -webkit-touch-callout: none; }
 
 /* Dusk: Indigo sky into a Coral horizon, from the same palette. */
 :root[data-wall="dusk"] {
-  --wall-color: #C9D6FE;
-  --wall-image: var(--grain), linear-gradient(180deg, #E4EBFE 0%, #C9D6FE 38%, #FEC9BD 78%, #FFA28C 100%);
-  --wall-size: 80px 80px, 100% 100%;
+  --wall-color: #d8e1fe;
+  --wall-image: var(--grain), radial-gradient(95% 48% at 50% 68%, rgba(255, 162, 140, 0.82), rgba(254, 201, 189, 0.48) 54%, rgba(216, 225, 254, 0) 90%), linear-gradient(180deg, #d8e1fe 0%, #c9d6fe 42%, #d8e1fe 100%);
+  --wall-size: 80px 80px, 100% 100%, 100% 100%;
   --label: #1F1E1C;
   --label-shadow: 0 1px 1px rgba(255, 255, 255, 0.4);
   --accent: #3245AC;
@@ -185,7 +185,7 @@ a { -webkit-touch-callout: none; }
 @media (prefers-color-scheme: dark) {
   :root[data-wall="dusk"] {
     --wall-color: #10175F;
-    --wall-image: var(--grain), radial-gradient(170% 62% at 50% 108%, rgba(236, 126, 101, 0.95), rgba(177, 67, 44, 0.55) 38%, rgba(177, 67, 44, 0) 72%), linear-gradient(180deg, #10175F 0%, #202E84 60%, #3245AC 100%);
+    --wall-image: var(--grain), radial-gradient(110% 44% at 50% 74%, rgba(236, 126, 101, 0.72), rgba(177, 67, 44, 0.38) 46%, rgba(16, 23, 95, 0) 84%), linear-gradient(180deg, #10175F 0%, #202E84 52%, #10175F 100%);
     --wall-size: 80px 80px, 100% 100%, 100% 100%;
     --label: #ffffff;
     --label-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
@@ -196,8 +196,8 @@ a { -webkit-touch-callout: none; }
 
 /* Meadow: Pacific sage mist in light mode, deep emerald pine in dark mode. */
 :root[data-wall="meadow"] {
-  --wall-color: #7ca386;
-  --wall-image: var(--grain-mix), linear-gradient(122deg, rgba(242, 250, 243, 0) 40%, rgba(242, 250, 243, 0.82) 58%, rgba(242, 250, 243, 0) 78%), linear-gradient(165deg, #d7e8d8 0%, #99bf9f 36%, #669474 70%, #b8d3bc 100%);
+  --wall-color: #cce1ce;
+  --wall-image: var(--grain-mix), radial-gradient(76% 56% at 52% 52%, rgba(242, 250, 243, 0.62), rgba(242, 250, 243, 0) 72%), linear-gradient(165deg, #cce1ce 0%, #99bf9f 36%, #6c9a7a 68%, #cce1ce 100%);
   --wall-size: 80px 80px, 100% 100%, 100% 100%;
   --label: #101b14;
   --label-shadow: 0 1px 1px rgba(255, 255, 255, 0.35);
@@ -209,8 +209,8 @@ a { -webkit-touch-callout: none; }
 }
 @media (prefers-color-scheme: dark) {
   :root[data-wall="meadow"] {
-    --wall-color: #0b2218;
-    --wall-image: var(--grain-strong), radial-gradient(85% 48% at 78% 12%, rgba(110, 210, 155, 0.24), rgba(110, 210, 155, 0) 70%), linear-gradient(165deg, #0c2419 0%, #15402c 42%, #1f5a3e 68%, #07140e 100%);
+    --wall-color: #0a2016;
+    --wall-image: var(--grain-strong), radial-gradient(80% 46% at 74% 24%, rgba(110, 210, 155, 0.24), rgba(110, 210, 155, 0) 70%), linear-gradient(165deg, #0a2016 0%, #15402c 42%, #1f5a3e 68%, #0a2016 100%);
     --wall-size: 80px 80px, 100% 100%, 100% 100%;
     --label: #ffffff;
     --label-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
@@ -224,8 +224,8 @@ a { -webkit-touch-callout: none; }
 
 /* Amethyst: soft lavender silk in light mode, midnight velvet plum in dark mode. */
 :root[data-wall="amethyst"] {
-  --wall-color: #b49ee6;
-  --wall-image: var(--grain), radial-gradient(75% 45% at 15% 15%, rgba(255, 232, 248, 0.85), rgba(255, 232, 248, 0) 70%), linear-gradient(165deg, #ebe4fb 0%, #cab8f2 40%, #a58cde 74%, #dfd2f9 100%);
+  --wall-color: #e6dcf8;
+  --wall-image: var(--grain), radial-gradient(72% 44% at 22% 24%, rgba(255, 232, 248, 0.8), rgba(255, 232, 248, 0) 70%), linear-gradient(165deg, #e6dcf8 0%, #cab8f2 40%, #a890e0 70%, #e6dcf8 100%);
   --wall-size: 80px 80px, 100% 100%, 100% 100%;
   --label: #191326;
   --label-shadow: 0 1px 1px rgba(255, 255, 255, 0.35);
@@ -237,8 +237,8 @@ a { -webkit-touch-callout: none; }
 }
 @media (prefers-color-scheme: dark) {
   :root[data-wall="amethyst"] {
-    --wall-color: #180e30;
-    --wall-image: var(--grain), radial-gradient(85% 50% at 80% 15%, rgba(186, 132, 255, 0.28), rgba(186, 132, 255, 0) 70%), linear-gradient(168deg, #1b1036 0%, #311c63 42%, #4a2a8c 68%, #0e071c 100%);
+    --wall-color: #160c2b;
+    --wall-image: var(--grain), radial-gradient(80% 48% at 76% 24%, rgba(186, 132, 255, 0.28), rgba(186, 132, 255, 0) 70%), linear-gradient(168deg, #160c2b 0%, #311c63 42%, #4a2a8c 68%, #160c2b 100%);
     --wall-size: 80px 80px, 100% 100%, 100% 100%;
     --label: #ffffff;
     --label-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
@@ -252,8 +252,8 @@ a { -webkit-touch-callout: none; }
 
 /* Dune: sunlit desert sand in light mode, espresso amber twilight in dark mode. */
 :root[data-wall="dune"] {
-  --wall-color: #dab784;
-  --wall-image: var(--grain-ink), linear-gradient(125deg, rgba(255, 250, 240, 0) 38%, rgba(255, 250, 240, 0.78) 56%, rgba(255, 250, 240, 0) 76%), linear-gradient(170deg, #f6e9d2 0%, #e6c695 40%, #cf9e60 74%, #eedac0 100%);
+  --wall-color: #f3e4cb;
+  --wall-image: var(--grain-ink), radial-gradient(76% 56% at 50% 52%, rgba(255, 250, 240, 0.6), rgba(255, 250, 240, 0) 72%), linear-gradient(170deg, #f3e4cb 0%, #e5c390 38%, #d2a367 70%, #f3e4cb 100%);
   --wall-size: 80px 80px, 100% 100%, 100% 100%;
   --label: #1f1810;
   --label-shadow: 0 1px 1px rgba(255, 255, 255, 0.35);
@@ -265,8 +265,8 @@ a { -webkit-touch-callout: none; }
 }
 @media (prefers-color-scheme: dark) {
   :root[data-wall="dune"] {
-    --wall-color: #24160a;
-    --wall-image: var(--grain), radial-gradient(90% 50% at 75% 8%, rgba(240, 178, 96, 0.28), rgba(240, 178, 96, 0) 70%), linear-gradient(170deg, #2b1c0e 0%, #4d3015 40%, #6e451d 68%, #140c06 100%);
+    --wall-color: #21140a;
+    --wall-image: var(--grain), radial-gradient(84% 48% at 72% 20%, rgba(240, 178, 96, 0.28), rgba(240, 178, 96, 0) 70%), linear-gradient(170deg, #21140a 0%, #4d3015 40%, #6e451d 68%, #21140a 100%);
     --wall-size: 80px 80px, 100% 100%, 100% 100%;
     --label: #ffffff;
     --label-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
@@ -280,8 +280,8 @@ a { -webkit-touch-callout: none; }
 
 /* Lagoon: sea-glass aqua in light mode, deep oceanic teal in dark mode. */
 :root[data-wall="lagoon"] {
-  --wall-color: #70bab6;
-  --wall-image: var(--grain-mix), linear-gradient(116deg, rgba(238, 252, 250, 0) 40%, rgba(238, 252, 250, 0.85) 58%, rgba(238, 252, 250, 0) 78%), linear-gradient(165deg, #d5f0ed 0%, #86ccc7 38%, #4da3a0 70%, #c8eae7 100%);
+  --wall-color: #d2eeeb;
+  --wall-image: var(--grain-mix), radial-gradient(76% 56% at 52% 52%, rgba(238, 252, 250, 0.65), rgba(238, 252, 250, 0) 72%), linear-gradient(165deg, #d2eeeb 0%, #86ccc7 38%, #54a8a5 68%, #d2eeeb 100%);
   --wall-size: 80px 80px, 100% 100%, 100% 100%;
   --label: #0d1c1e;
   --label-shadow: 0 1px 1px rgba(255, 255, 255, 0.3);
@@ -293,8 +293,8 @@ a { -webkit-touch-callout: none; }
 }
 @media (prefers-color-scheme: dark) {
   :root[data-wall="lagoon"] {
-    --wall-color: #072025;
-    --wall-image: var(--grain-strong), radial-gradient(85% 48% at 78% 12%, rgba(102, 224, 218, 0.25), rgba(102, 224, 218, 0) 70%), linear-gradient(165deg, #082429 0%, #0f434a 42%, #18646d 68%, #041216 100%);
+    --wall-color: #071f24;
+    --wall-image: var(--grain-strong), radial-gradient(80% 46% at 74% 22%, rgba(102, 224, 218, 0.25), rgba(102, 224, 218, 0) 70%), linear-gradient(165deg, #071f24 0%, #0f434a 42%, #18646d 68%, #071f24 100%);
     --wall-size: 80px 80px, 100% 100%, 100% 100%;
     --label: #ffffff;
     --label-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
@@ -309,28 +309,24 @@ a { -webkit-touch-callout: none; }
 /* Base
    ------------------------------------------------------------------ */
 html, body { overflow-x: clip; }
+html {
+  background-color: var(--wall-color);
+  background-image: var(--wall-image);
+  background-size: var(--wall-size);
+  min-height: 100%;
+}
 body {
   margin: 0;
   min-height: 100vh;
   min-height: 100svh;
   display: flex;
   flex-direction: column;
-  background: var(--wall-color);
+  background: transparent;
   color: var(--glass-ink);
   font-family: var(--font-body);
   text-rendering: optimizeSpeed;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-}
-/* The wallpaper stays put while the page scrolls, like a real home screen. */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background-color: var(--wall-color);
-  background-image: var(--wall-image);
-  background-size: var(--wall-size);
 }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
@@ -561,10 +557,6 @@ body::before {
   text-shadow: var(--label-shadow);
   opacity: 0.78;
   transition: opacity 200ms var(--ease-out);
-}
-:root[data-wall="ember"] .site-footer {
-  color: #ffffff;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
 }
 .site-footer:hover,
 .site-footer:focus-within { opacity: 1; }
@@ -857,20 +849,45 @@ dialog.sheet.glass.is-moving {
     --metal-lo: #2b2a28;
   }
 }
+
+/* Per-wallpaper iPhone hardware finishes (Paper keeps the Natural Titanium default above). */
+/* Ember: Cosmic Orange */
+:root.framed[data-wall="ember"] { --metal-hi: #ef9c6d; --metal: #b55427; --metal-lo: #4d200c; }
+/* Glacier: Blue Titanium */
+:root.framed:not([data-wall]),
+:root.framed[data-wall="glacier"] { --metal-hi: #a4b9cc; --metal: #4f677d; --metal-lo: #1f2c38; }
+/* Dusk: Deep Blue */
+:root.framed[data-wall="dusk"] { --metal-hi: #9aaae2; --metal: #46579c; --metal-lo: #1b234a; }
+/* Meadow: Alpine Green */
+:root.framed[data-wall="meadow"] { --metal-hi: #a3c2aa; --metal: #4c6e55; --metal-lo: #1d2e22; }
+/* Amethyst: Deep Purple */
+:root.framed[data-wall="amethyst"] { --metal-hi: #bfa9db; --metal: #68508c; --metal-lo: #291e3d; }
+/* Dune: Desert Titanium */
+:root.framed[data-wall="dune"] { --metal-hi: #dcc4a2; --metal: #8e7454; --metal-lo: #3b2e1f; }
+/* Lagoon: Teal */
+:root.framed[data-wall="lagoon"] { --metal-hi: #93cbc7; --metal: #3b7876; --metal-lo: #173434; }
+
+@media (prefers-color-scheme: dark) {
+  :root.framed[data-wall="ember"] { --metal-hi: #de8a5b; --metal: #9e4720; --metal-lo: #451c0a; }
+  :root.framed:not([data-wall]),
+  :root.framed[data-wall="glacier"] { --metal-hi: #8fa6bc; --metal: #465d73; --metal-lo: #1d2936; }
+  :root.framed[data-wall="dusk"] { --metal-hi: #8a9bd6; --metal: #3e4e8f; --metal-lo: #1a2145; }
+  :root.framed[data-wall="meadow"] { --metal-hi: #8eae96; --metal: #43634c; --metal-lo: #1c2c21; }
+  :root.framed[data-wall="amethyst"] { --metal-hi: #ad96cc; --metal: #5c467f; --metal-lo: #271d3a; }
+  :root.framed[data-wall="dune"] { --metal-hi: #cab18e; --metal: #7e6648; --metal-lo: #362a1c; }
+  :root.framed[data-wall="lagoon"] { --metal-hi: #82bbb7; --metal: #346d6b; --metal-lo: #163232; }
+}
+:root.framed {
+  background-color: var(--stage-color);
+  background-image: var(--stage-image);
+  background-size: 100% 100%;
+}
 .framed body {
   height: 100dvh;
   overflow: hidden;
   display: grid;
   place-items: center;
-  background: var(--stage-color);
-}
-/* Around the phone: a calm neutral studio backdrop so the phone and wallpaper stand out. */
-.framed body::before {
-  inset: 0;
-  background-color: var(--stage-color);
-  background-image: var(--stage-image);
-  background-size: 100% 100%;
-  filter: none;
+  background: transparent;
 }
 
 .framed .device {
