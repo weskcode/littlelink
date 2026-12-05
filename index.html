@@ -317,6 +317,7 @@
     const ghost = document.createElement('img');
     ghost.className = 'zoom-ghost';
     ghost.alt = '';
+    ghost.hidden = true;
     ghost.setAttribute('aria-hidden', 'true');
     const canGhost = 'popover' in HTMLElement.prototype;
     if (canGhost) { ghost.popover = 'manual'; document.body.append(ghost); }
@@ -346,11 +347,15 @@
       const img = icon.tagName === 'IMG' ? icon : icon.querySelector('img');
       if (!img) return null;
       ghost.src = img.currentSrc || img.src;
+      ghost.hidden = false;
       Object.assign(ghost.style, { left: g.i.left + 'px', top: g.i.top + 'px', width: g.i.width + 'px', height: g.i.height + 'px' });
       if (!ghost.matches(':popover-open')) ghost.showPopover();
       return ghost;
     };
-    const hideGhost = () => { if (canGhost && ghost.matches(':popover-open')) ghost.hidePopover(); };
+    const hideGhost = () => {
+      ghost.hidden = true;
+      if (canGhost && ghost.matches(':popover-open')) ghost.hidePopover();
+    };
 
     const openSheet = (a, sheet) => {
       opener = a;

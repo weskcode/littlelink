@@ -791,6 +791,7 @@ dialog.sheet::backdrop { background: var(--scrim); }
   background: none;
   overflow: hidden;
 }
+.zoom-ghost:not(:popover-open), .zoom-ghost[hidden] { display: none; }
 .zoom-ghost::backdrop { display: none; }
 /* Drop circular border-radius when the continuous squircle mask is active so corners stay pure. */
 @supports ((mask: url(#a)) or (-webkit-mask: url(#a))) {
