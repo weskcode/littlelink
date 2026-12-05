@@ -33,6 +33,20 @@
       bars[1].content = walls[wall][1];
     };
     window.setWall();
+
+    // Large screens show the home screen inside a phone. The phone scales to fit the window.
+    var root = document.documentElement;
+    var big = matchMedia('(min-width: 64rem) and (min-height: 44rem)');
+    var fit = function () {
+      root.classList.toggle('framed', big.matches);
+      if (!big.matches) return;
+      var z = Math.min(1, (innerHeight - 72) / 886, (innerWidth - 72) / 430);
+      root.style.setProperty('--z', z);
+      // Sheets slide up from the bottom edge of the phone screen.
+      root.style.setProperty('--sheet-mb', ((innerHeight - 876 * z) / 2 + 20 * z) + 'px');
+    };
+    fit();
+    addEventListener('resize', fit);
   })();
 </script>
 
@@ -51,7 +65,21 @@
 <link rel="stylesheet" href="css/ship.css">
 </head>
 <body>
+<div class="device">
+<span class="device__btn device__btn--action" aria-hidden="true"></span>
+<span class="device__btn device__btn--up" aria-hidden="true"></span>
+<span class="device__btn device__btn--down" aria-hidden="true"></span>
+<span class="device__btn device__btn--side" aria-hidden="true"></span>
 <div class="screen">
+  <div class="status" aria-hidden="true">
+    <span class="status__time" id="status-time"></span>
+    <span class="status__island"></span>
+    <span class="status__icons">
+      <svg viewBox="0 0 18 12" width="18" height="12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+      <svg viewBox="0 0 16 12" width="16" height="12"><path d="M8 2.2c2.4 0 4.6.9 6.2 2.5l1.3-1.3A10.6 10.6 0 0 0 8 .4 10.6 10.6 0 0 0 .5 3.4l1.3 1.3A8.7 8.7 0 0 1 8 2.2Zm0 3.6c1.4 0 2.7.5 3.7 1.5L13 6a7 7 0 0 0-10 0l1.3 1.3c1-1 2.3-1.5 3.7-1.5Zm0 3.6c-.5 0-1 .2-1.3.6L8 11.3l1.3-1.3c-.3-.4-.8-.6-1.3-.6Z"/></svg>
+      <svg viewBox="0 0 27 12" width="27" height="12"><rect x=".5" y=".5" width="23" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="20" height="8" rx="2.2"/><path d="M25 4v4c.8-.3 1.3-1.1 1.3-2S25.8 4.3 25 4Z" opacity=".4"/></svg>
+    </span>
+  </div>
   <header class="glass widget profile">
     <img class="profile__avatar" src="images/avatar.png" srcset="images/avatar@2x.png 2x" alt="Wes Keetch" width="68" height="68" fetchpriority="high">
     <h1>Wes Keetch</h1>
@@ -107,6 +135,7 @@
     </nav>
     <footer><a href="privacy.html">Privacy</a> &middot; built with <a href="https://littlelink.io" target="_blank" rel="noopener">LittleLink</a></footer>
   </div>
+</div>
 </div>
 
 <!-- App sheets. Each icon links straight to its main page; with JavaScript, a tap opens the sheet. -->
@@ -222,7 +251,13 @@
   // Live NYC time
   const clock = document.getElementById('nyc-clock');
   const fmt = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' });
-  const tick = () => { clock.textContent = 'NYC · ' + fmt.format(new Date()); window.setWall(); };
+  const statusTime = document.getElementById('status-time');
+  const tick = () => {
+    const now = new Date();
+    clock.textContent = 'NYC · ' + fmt.format(now);
+    statusTime.textContent = (now.getHours() % 12 || 12) + ':' + String(now.getMinutes()).padStart(2, '0');
+    window.setWall();
+  };
   tick();
   setInterval(tick, 30000);
 
@@ -299,6 +334,20 @@
   document.addEventListener('visibilitychange', schedule);
   show(0);
   schedule();
+
+  // Desktop phone: it turns toward the pointer, and faces you flat when the pointer is on it
+  // or a sheet is open. No tilt with reduced motion.
+  const device = document.querySelector('.device');
+  const tilt = (x, y) => { device.style.setProperty('--tx', x.toFixed(3)); device.style.setProperty('--ty', y.toFixed(3)); };
+  if (!reduced) {
+    document.addEventListener('pointermove', (e) => {
+      if (!document.documentElement.classList.contains('framed') || e.pointerType !== 'mouse') return;
+      if (device.contains(e.target) || document.querySelector('dialog[open]')) { tilt(0, 0); return; }
+      tilt((e.clientX / innerWidth - 0.5) * 2, (e.clientY / innerHeight - 0.5) * 2);
+    });
+    document.documentElement.addEventListener('mouseleave', () => tilt(0, 0));
+    document.querySelectorAll('dialog.sheet').forEach((sheet) => sheet.addEventListener('close', () => tilt(0, 0)));
+  }
 })();
 </script>
 </body>
