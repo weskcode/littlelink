@@ -455,7 +455,7 @@ body {
   border-radius: var(--radius-icon);
 }
 .stack__slide .icon { width: 3.5rem; height: 3.5rem; }
-.stack__eyebrow { margin: 0; font-family: var(--font-display); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); }
+.stack__eyebrow { margin: 0; font-family: var(--font-display); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.02em; color: var(--accent); }
 .stack__name { margin: 0.1rem 0 0.15rem; font-size: 1.05rem; font-weight: 700; letter-spacing: -0.02em; }
 .stack__desc { margin: 0; font-size: 0.85rem; line-height: 1.4; color: var(--glass-muted); text-wrap: pretty; }
 .stack__dots {
