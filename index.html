@@ -94,9 +94,17 @@
   </header>
 
   <main>
-    <section class="glass widget stack" id="stack" aria-roledescription="carousel" aria-label="Mac apps">
+    <section class="glass widget stack" id="stack" aria-roledescription="carousel" aria-label="Recent apps">
       <div class="stack__slides">
-        <a class="stack__slide is-active" data-app="cheatsheet" href="https://apps.apple.com/us/app/liquid-glass-notes-cheatsheet/id6784109231" aria-roledescription="slide">
+        <a class="stack__slide is-active" data-app="aiquest" href="https://apps.apple.com/us/app/ai-quest-learn-ai-vocabulary/id6817204527" aria-roledescription="slide">
+          <span class="icon"><img src="images/apps/aiquest.webp" alt="" width="56" height="56" decoding="async"></span>
+          <div>
+            <p class="stack__eyebrow">Latest ship &middot; iPhone</p>
+            <p class="stack__name">AI Quest</p>
+            <p class="stack__desc">Learn the language of AI in quick 3 to 5 minute quests.</p>
+          </div>
+        </a>
+        <a class="stack__slide" data-app="cheatsheet" href="https://apps.apple.com/us/app/liquid-glass-notes-cheatsheet/id6784109231" aria-roledescription="slide">
           <span class="icon"><img src="images/apps/cheatsheet.webp" alt="" width="56" height="56" decoding="async"></span>
           <div>
             <p class="stack__eyebrow">Latest Mac ship</p>
@@ -114,7 +122,8 @@
         </a>
       </div>
       <div class="stack__dots" hidden>
-        <button type="button" aria-label="Show CheatSheet" aria-current="true"></button>
+        <button type="button" aria-label="Show AI Quest" aria-current="true"></button>
+        <button type="button" aria-label="Show CheatSheet"></button>
         <button type="button" aria-label="Show Nudge"></button>
       </div>
     </section>
@@ -597,7 +606,7 @@
     }).catch(() => { location.href = 'mailto:' + copyBtn.dataset.email; });
   });
 
-  // Smart Stack: rotates every 6 s for two rounds, pauses on hover or focus,
+  // Smart Stack: rotates every 3 s for two rounds, pauses on hover or focus,
   // stops for good once a dot is used, and never rotates with reduced motion.
   const stack = document.getElementById('stack');
   const slides = Array.from(stack.querySelectorAll('.stack__slide'));
@@ -662,7 +671,7 @@
       advances += 1;
       if (advances >= maxAdvances) stopped = true;
       schedule();
-    }, 6000);
+    }, 3000);
   };
   dotsWrap.hidden = false;
   dots.forEach((d, n) => d.addEventListener('click', () => { stopped = true; clearTimeout(timer); show(n); }));
