@@ -149,7 +149,7 @@ a { -webkit-touch-callout: none; }
   --glass-shadow: 0 1px 2px rgba(31, 30, 28, 0.06), 0 10px 30px rgba(31, 30, 28, 0.08);
   --focus: #3A4FD1;
 }
-:root[data-wall="paper"] :is(#sheet-cheatsheet, #sheet-neuronook, #sheet-sunhat, #sheet-rhoids, #sheet-nudge, #sheet-tweetstreak, #sheet-words-of-winter, #sheet-quotereaper, #sheet-mail) { --hl: #3A4FD1; }
+:root[data-wall="paper"] :is(#sheet-aiquest, #sheet-cheatsheet, #sheet-neuronook, #sheet-sunhat, #sheet-rhoids, #sheet-nudge, #sheet-tweetstreak, #sheet-words-of-winter, #sheet-quotereaper, #sheet-mail) { --hl: #3A4FD1; }
 @media (prefers-color-scheme: dark) {
   :root[data-wall="paper"] {
     --wall-color: #1F1E1C;
@@ -169,7 +169,7 @@ a { -webkit-touch-callout: none; }
     --focus: #A5BBFF;
     --on-hl: #1F1E1C;
   }
-  :root[data-wall="paper"] :is(#sheet-cheatsheet, #sheet-neuronook, #sheet-sunhat, #sheet-rhoids, #sheet-nudge, #sheet-tweetstreak, #sheet-words-of-winter, #sheet-quotereaper, #sheet-mail) { --hl: #A5BBFF; }
+  :root[data-wall="paper"] :is(#sheet-aiquest, #sheet-cheatsheet, #sheet-neuronook, #sheet-sunhat, #sheet-rhoids, #sheet-nudge, #sheet-tweetstreak, #sheet-words-of-winter, #sheet-quotereaper, #sheet-mail) { --hl: #A5BBFF; }
 }
 
 /* Dusk: Indigo sky into a Coral horizon, from the same palette. */
@@ -637,6 +637,7 @@ dialog.sheet::backdrop { background: var(--scrim); }
 }
 
 /* Per-app colors, sampled from each icon. White text passes 4.5:1 on each. */
+#sheet-aiquest         { --hl: #d1432b; }
 #sheet-cheatsheet      { --hl: #0153ef; }
 #sheet-neuronook       { --hl: #a84527; }
 #sheet-sunhat          { --hl: #825d00; }
