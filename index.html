@@ -99,7 +99,7 @@
         <a class="stack__slide is-active" data-app="cheatsheet" href="https://apps.apple.com/us/app/liquid-glass-notes-cheatsheet/id6784109231" aria-roledescription="slide">
           <span class="icon"><img src="images/apps/cheatsheet.webp" alt="" width="56" height="56" decoding="async"></span>
           <div>
-            <p class="stack__eyebrow">Latest ship &middot; Mac</p>
+            <p class="stack__eyebrow">Latest Mac ship</p>
             <p class="stack__name">CheatSheet</p>
             <p class="stack__desc">Keep one note pinned for commands, snippets, and checklists.</p>
           </div>
@@ -121,7 +121,8 @@
 
     <h2 class="sr-only">Apps</h2>
     <ul class="apps">
-      <li><a class="app" data-app="cheatsheet" href="https://apps.apple.com/us/app/liquid-glass-notes-cheatsheet/id6784109231"><span class="icon"><img src="images/apps/cheatsheet.webp" alt="" width="60" height="60" decoding="async"></span><span class="app__label"><span class="app__new"></span>CheatSheet<span class="sr-only">, latest ship</span></span></a></li>
+      <li><a class="app" data-app="aiquest" href="https://apps.apple.com/us/app/ai-quest-learn-ai-vocabulary/id6817204527"><span class="icon"><img src="images/apps/aiquest.webp" alt="" width="60" height="60" decoding="async"></span><span class="app__label"><span class="app__new"></span>AI Quest<span class="sr-only">, latest ship</span></span></a></li>
+      <li><a class="app" data-app="cheatsheet" href="https://apps.apple.com/us/app/liquid-glass-notes-cheatsheet/id6784109231"><span class="icon"><img src="images/apps/cheatsheet.webp" alt="" width="60" height="60" decoding="async"></span><span class="app__label">CheatSheet</span></a></li>
       <li><a class="app" data-app="neuronook" href="https://apps.apple.com/us/app/neuronook/id6745560129"><span class="icon"><img src="images/apps/neuronook.webp" alt="" width="60" height="60" decoding="async"></span><span class="app__label">NeuroNook</span></a></li>
       <li><a class="app" data-app="sunhat" href="https://sunhat.apphq.online/"><span class="icon"><img src="images/apps/sunhat.webp" alt="" width="60" height="60" decoding="async"></span><span class="app__label">SunHat</span></a></li>
       <li><a class="app" data-app="rhoids" href="https://apps.apple.com/us/app/toilet-health-timer-rhoids/id6772689484"><span class="icon"><img src="images/apps/rhoids.webp" alt="" width="60" height="60" decoding="async"></span><span class="app__label">RHOIDS</span></a></li>
@@ -147,10 +148,22 @@
 <footer class="site-footer"><a href="privacy.html">Privacy</a> &middot; built with <a href="https://littlelink.io" target="_blank" rel="noopener">LittleLink</a></footer>
 
 <!-- App sheets. Each icon links straight to its main page; with JavaScript, a tap opens the sheet. -->
+<dialog class="glass sheet" id="sheet-aiquest" aria-labelledby="t-aiquest"><div class="sheet__body">
+  <div class="sheet__grabber" aria-hidden="true"></div>
+  <form method="dialog"><button class="sheet__close" aria-label="Close">&times;</button></form>
+  <div class="sheet__head"><span class="icon"><img src="images/apps/aiquest.webp" alt="" width="68" height="68" decoding="async"></span><div><h2 id="t-aiquest" tabindex="-1" autofocus>AI Quest</h2><p class="sheet__plat">iOS &middot; iPadOS &middot; Latest ship</p></div></div>
+  <p class="sheet__desc">Free beginner course in AI vocabulary. Short lessons and quizzes, about 3 to 5 minutes each.</p>
+  <a class="sheet__primary" href="https://apps.apple.com/us/app/ai-quest-learn-ai-vocabulary/id6817204527" target="_blank" rel="noopener">View on the App Store</a>
+  <ul class="sheet__links">
+    <li><a href="https://github.com/weskcode/aiquest-support" target="_blank" rel="noopener">Support <span aria-hidden="true">&#8599;</span></a></li>
+    <li><a href="https://github.com/weskcode/aiquest-privacy" target="_blank" rel="noopener">Privacy <span aria-hidden="true">&#8599;</span></a></li>
+  </ul>
+</div></dialog>
+
 <dialog class="glass sheet" id="sheet-cheatsheet" aria-labelledby="t-cheatsheet"><div class="sheet__body">
   <div class="sheet__grabber" aria-hidden="true"></div>
   <form method="dialog"><button class="sheet__close" aria-label="Close">&times;</button></form>
-  <div class="sheet__head"><span class="icon"><img src="images/apps/cheatsheet.webp" alt="" width="68" height="68" decoding="async"></span><div><h2 id="t-cheatsheet" tabindex="-1" autofocus>CheatSheet</h2><p class="sheet__plat">macOS &middot; iOS &middot; Latest ship</p></div></div>
+  <div class="sheet__head"><span class="icon"><img src="images/apps/cheatsheet.webp" alt="" width="68" height="68" decoding="async"></span><div><h2 id="t-cheatsheet" tabindex="-1" autofocus>CheatSheet</h2><p class="sheet__plat">macOS &middot; iOS</p></div></div>
   <p class="sheet__desc">Keep one note pinned for commands, snippets, and checklists. No accounts, no cloud.</p>
   <a class="sheet__primary" href="https://apps.apple.com/us/app/liquid-glass-notes-cheatsheet/id6784109231" target="_blank" rel="noopener">View on the Mac App Store</a>
   <ul class="sheet__links">
