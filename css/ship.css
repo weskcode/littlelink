@@ -455,7 +455,7 @@ body {
   border-radius: var(--radius-icon);
 }
 .stack__slide .icon { width: 3.5rem; height: 3.5rem; }
-.stack__eyebrow { margin: 0; font-family: var(--font-display); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); }
+.stack__eyebrow { margin: 0; font-family: var(--font-display); font-size: 0.68rem; font-weight: 600; color: var(--accent); }
 .stack__name { margin: 0.1rem 0 0.15rem; font-size: 1.05rem; font-weight: 700; letter-spacing: -0.02em; }
 .stack__desc { margin: 0; font-size: 0.85rem; line-height: 1.4; color: var(--glass-muted); text-wrap: pretty; }
 .stack__dots {
@@ -481,6 +481,8 @@ body {
 }
 .stack__dots button::before { content: ""; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--glass-muted); opacity: 0.45; transition: background-color 200ms var(--ease-out), opacity 200ms var(--ease-out); }
 .stack__dots button[aria-current="true"]::before { background: var(--glass-ink); opacity: 1; }
+/* The focus ring hugs the dot, not the full tap target. */
+.stack__dots button:focus-visible { outline-width: 1.5px; outline-offset: -0.45rem; }
 
 /* App grid
    ------------------------------------------------------------------ */
