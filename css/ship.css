@@ -701,8 +701,8 @@ dialog.sheet::backdrop { background: var(--scrim); }
    The glass panels stay still: moving a blurred panel re-blurs it every frame and drops frames. */
 @media (prefers-reduced-motion: no-preference) {
   :is(.profile > *, .stack__slides, .apps li, .dock a) {
-    animation: unlock-in 600ms var(--spring) backwards;
-    animation-delay: calc(var(--i, 0) * 28ms);
+    animation: unlock-in 300ms var(--spring) backwards;
+    animation-delay: calc(var(--i, 0) * 14ms);
   }
   .profile > * { --i: 0; --uy: -24px; }
   .stack__slides { --i: 1; --uy: -14px; }
