@@ -424,6 +424,10 @@ body {
   transition: transform 460ms var(--spring-bouncy);
 }
 .stack__slides::-webkit-scrollbar { display: none; }
+/* Until the script measures them, overlap the slides so the widget already has its final height. */
+.stack.is-pending .stack__slides { display: grid; }
+.stack.is-pending .stack__slide { grid-area: 1 / 1; }
+.stack.is-pending .stack__slide ~ .stack__slide { visibility: hidden; }
 .stack__slide {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);

@@ -94,7 +94,7 @@
   </header>
 
   <main>
-    <section class="glass widget stack" id="stack" aria-roledescription="carousel" aria-label="Recent apps">
+    <section class="glass widget stack is-pending" id="stack" aria-roledescription="carousel" aria-label="Recent apps">
       <div class="stack__slides">
         <a class="stack__slide is-active" data-app="words-of-winter" href="https://apps.apple.com/us/app/words-of-winter-quote-quiz/id6760928987" aria-roledescription="slide">
           <span class="icon"><img src="images/apps/words-of-winter.webp" alt="" width="56" height="56" decoding="async"></span>
@@ -655,6 +655,7 @@
     stack.style.setProperty('--stack-h', h + 'px');
     scroller.scrollTop = index * h;
   };
+  stack.classList.remove('is-pending');
   fit(false);
   new ResizeObserver(() => { if (stack.offsetWidth !== lastW) fit(true); }).observe(stack);
   // A swipe picks the slide; the dots and the tab order follow it.
