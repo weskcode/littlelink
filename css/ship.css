@@ -511,7 +511,6 @@ body {
   line-height: 1.2;
   letter-spacing: -0.015em;
   text-shadow: var(--label-shadow);
-  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   text-align: center;
