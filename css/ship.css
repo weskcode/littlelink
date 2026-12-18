@@ -81,7 +81,8 @@ a { -webkit-touch-callout: none; }
 /* ---------- Wallpapers ----------
    The home page script picks one at random on each page load:
    Eclipse, Starlight, Horizon, Nebula.
-   Without the script (and on privacy.html), Eclipse shows. */
+   Lock screen uses the dramatic cosmic artwork (--lock-image);
+   home screen uses a calmer, color-paired gradient (--wall-image) for high icon readability. */
 :root[data-wall="eclipse"],
 :root[data-wall="starlight"],
 :root[data-wall="horizon"],
@@ -98,28 +99,53 @@ a { -webkit-touch-callout: none; }
   --scrim: rgba(0, 0, 0, 0.45);
   --focus: #ffffff;
   --label: #ffffff;
-  --label-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+  --label-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
   --new-dot: #ffffff;
-  --wall-size: cover;
+  --wall-size: 80px 80px, 100% 100%, 100% 100%, 100% 100%;
+  --lock-size: cover;
 }
+/* Eclipse: smoked obsidian with muted slate-violet mist and warm bronze dusk glow. */
 :root[data-wall="eclipse"] {
-  --wall-color: #0d0d14;
-  --wall-image: url("../images/wallpapers/eclipse.webp");
+  --wall-color: #0d0e15;
+  --lock-image: url("../images/wallpapers/eclipse.webp");
+  --wall-image:
+    var(--grain),
+    radial-gradient(82% 48% at 24% 24%, rgba(118, 132, 184, 0.24), rgba(118, 132, 184, 0) 72%),
+    radial-gradient(88% 52% at 78% 76%, rgba(196, 102, 64, 0.28), rgba(196, 102, 64, 0) 72%),
+    linear-gradient(168deg, #0b0c12 0%, #151520 46%, #1c1414 78%, #0d0d13 100%);
   --accent: #ffb58a;
 }
+/* Starlight: deep midnight slate with a calm, diffuse sapphire sheen. */
 :root[data-wall="starlight"] {
-  --wall-color: #08090d;
-  --wall-image: url("../images/wallpapers/starlight.webp");
+  --wall-color: #080c14;
+  --lock-image: url("../images/wallpapers/starlight.webp");
+  --wall-image:
+    var(--grain-strong),
+    radial-gradient(86% 52% at 74% 38%, rgba(76, 128, 204, 0.30), rgba(76, 128, 204, 0) 72%),
+    radial-gradient(74% 46% at 22% 78%, rgba(124, 174, 228, 0.14), rgba(124, 174, 228, 0) 70%),
+    linear-gradient(165deg, #070a10 0%, #0e1929 48%, #0c1421 78%, #070a10 100%);
   --accent: #a6cbff;
 }
+/* Horizon: deep ocean-indigo fading calmly into muted sea-teal and soft twilight coral. */
 :root[data-wall="horizon"] {
-  --wall-color: #1a183b;
-  --wall-image: url("../images/wallpapers/horizon.webp");
+  --wall-color: #0f1628;
+  --lock-image: url("../images/wallpapers/horizon.webp");
+  --wall-image:
+    var(--grain),
+    radial-gradient(84% 48% at 20% 48%, rgba(44, 138, 158, 0.30), rgba(44, 138, 158, 0) 72%),
+    radial-gradient(88% 46% at 80% 72%, rgba(206, 108, 86, 0.28), rgba(206, 108, 86, 0) 72%),
+    linear-gradient(172deg, #10112b 0%, #142238 46%, #1d1b2c 78%, #0d0f1a 100%);
   --accent: #ffa887;
 }
+/* Nebula: deep velvet ultraviolet with a restrained lavender and dusky rose haze. */
 :root[data-wall="nebula"] {
-  --wall-color: #121236;
-  --wall-image: url("../images/wallpapers/nebula.webp");
+  --wall-color: #110c24;
+  --lock-image: url("../images/wallpapers/nebula.webp");
+  --wall-image:
+    var(--grain),
+    radial-gradient(82% 48% at 26% 28%, rgba(114, 84, 204, 0.32), rgba(114, 84, 204, 0) 72%),
+    radial-gradient(84% 48% at 76% 74%, rgba(182, 92, 154, 0.24), rgba(182, 92, 154, 0) 72%),
+    linear-gradient(166deg, #0e0b1f 0%, #1c1540 46%, #241633 78%, #0f0b1c 100%);
   --accent: #c8b6ff;
 }
 /* Fallback for privacy.html or no-JS */
@@ -157,8 +183,6 @@ html {
   background-color: var(--wall-color);
   background-image: var(--wall-image);
   background-size: var(--wall-size);
-  background-position: center;
-  background-repeat: no-repeat;
   min-height: 100%;
 }
 body {
@@ -392,8 +416,8 @@ body {
   align-items: center;
   padding: calc(env(safe-area-inset-top) + 3.5rem) 1.25rem max(0.85rem, env(safe-area-inset-bottom));
   background-color: var(--wall-color);
-  background-image: var(--wall-image);
-  background-size: var(--wall-size);
+  background-image: var(--lock-image, var(--wall-image));
+  background-size: var(--lock-size, var(--wall-size));
   background-position: center;
   background-repeat: no-repeat;
   color: var(--label);
@@ -1007,8 +1031,6 @@ dialog.sheet.glass.is-moving {
   background-color: var(--wall-color);
   background-image: var(--wall-image);
   background-size: var(--wall-size);
-  background-position: center;
-  background-repeat: no-repeat;
 }
 .framed .screen::-webkit-scrollbar { display: none; }
 .framed .profile h1 { font-size: 1.9rem; }
