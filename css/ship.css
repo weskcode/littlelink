@@ -493,6 +493,12 @@ body {
   pointer-events: auto;
 }
 .lock__slot.is-shown:last-child { margin-bottom: 0; }
+.lock__slot.is-leaving {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin-bottom: 0;
+  transform: scale(0.96);
+}
 .lock__slot-inner {
   min-height: 0;
   overflow: hidden;
@@ -523,6 +529,20 @@ body {
   border-radius: 50%;
   object-fit: cover;
   box-shadow: var(--icon-shadow);
+}
+.lock__monogram {
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(180deg, var(--mg-hi, #8e98a8), var(--mg-lo, #5d6675));
+  color: #ffffff;
+  font-family: var(--font-clock);
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  box-shadow: var(--icon-shadow), inset 0 0.5px 0 rgba(255, 255, 255, 0.35);
 }
 .lock__app-badge {
   position: absolute;

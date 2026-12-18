@@ -97,55 +97,7 @@
       <p class="lock__time" id="lock-time">9:41</p>
     </div>
 
-    <div class="lock__stack" id="lock-stack" aria-live="polite">
-      <div class="lock__slot" id="notif-wes" aria-hidden="true">
-        <div class="lock__slot-inner">
-          <div class="glass lock__notif">
-            <span class="lock__contact">
-              <img class="lock__avatar" src="images/avatar.webp" srcset="images/avatar@2x.webp 2x" alt="" width="38" height="38">
-              <span class="lock__app-badge" aria-hidden="true"><svg viewBox="0 0 24 24" width="10" height="10" fill="#fff"><path d="M12 3C6.5 3 2 6.8 2 11.4c0 2.5 1.3 4.8 3.5 6.3-.2 1.4-.9 2.6-1.6 3.3 1.7-.1 3.5-.7 4.9-1.6 1 .3 2.1.4 3.2.4 5.5 0 10-3.8 10-8.4S17.5 3 12 3Z"/></svg></span>
-            </span>
-            <div class="lock__notif-body">
-              <div class="lock__notif-head">
-                <span class="lock__notif-title">Wes Keetch</span>
-                <span class="lock__notif-meta">now</span>
-              </div>
-              <p class="lock__notif-text">Swipe up to see my Portfolio</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="lock__slot" id="notif-imsg" aria-hidden="true">
-        <div class="lock__slot-inner">
-          <div class="glass lock__notif">
-            <span class="icon"><img src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%2365f07d'/><stop offset='1' stop-color='%231ec441'/></linearGradient></defs><rect width='120' height='120' fill='url(%23g)'/><path fill='%23fff' d='M60 26c-22.5 0-40 14.5-40 32.4 0 9.8 5.4 18.6 14 24.5-.8 5.4-3.4 9.8-6.2 12.6 6.8-.4 14-2.8 19.4-6.4 4.1 1.1 8.4 1.7 12.8 1.7 22.5 0 40-14.5 40-32.4S82.5 26 60 26Z'/></svg>" alt="" width="38" height="38"></span>
-            <div class="lock__notif-body">
-              <div class="lock__notif-head">
-                <span class="lock__notif-title">Hiring Manager</span>
-                <span class="lock__notif-meta" id="notif-imsg-meta">now</span>
-              </div>
-              <p class="lock__notif-text">Whoa, this guy&rsquo;s portfolio is amazing! We&rsquo;ve got to hire him.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="lock__slot" id="notif-neuronook" aria-hidden="true">
-        <div class="lock__slot-inner">
-          <div class="glass lock__notif">
-            <span class="icon"><img src="images/apps/neuronook.webp" alt="" width="38" height="38" decoding="async"></span>
-            <div class="lock__notif-body">
-              <div class="lock__notif-head">
-                <span class="lock__notif-title">NeuroNook</span>
-                <span class="lock__notif-meta" id="notif-nn-meta">now</span>
-              </div>
-              <p class="lock__notif-text">Time for your daily mood check-in.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <div class="lock__stack" id="lock-stack" aria-live="polite"></div>
 
     <button type="button" class="lock__unlock" id="lock-unlock" aria-label="Unlock home screen">
       <span class="lock__hint">Swipe up to unlock</span>
@@ -666,39 +618,174 @@
     }).catch(() => { location.href = 'mailto:' + copyBtn.dataset.email; });
   });
 
-  // Lock screen: 1:1 swipe-up-to-unlock on touch & mouse, plus timed notifications.
+  // Lock screen: 1:1 swipe-up-to-unlock on touch & mouse, plus randomized paced notifications.
   const lockEl = document.getElementById('lock-screen');
+  const lockStack = document.getElementById('lock-stack');
   const lockBtn = document.getElementById('lock-unlock');
   const headerEl = document.querySelector('.profile');
   const mainEl = document.querySelector('main');
   const dockWrap = document.querySelector('.dock-wrap');
   const islandEl = document.querySelector('.status__island');
-  if (lockEl && document.documentElement.classList.contains('is-locked')) {
+  if (lockEl && lockStack && document.documentElement.classList.contains('is-locked')) {
     let unlocked = false;
     let dragging = false, pid = null, y0 = 0, dy = 0, lockH = 1, lockScale = 1, samples = [];
     const notifTimers = [];
     const clearNotifTimers = () => { while (notifTimers.length) clearTimeout(notifTimers.pop()); };
-    const showNotif = (id, onShow) => {
-      const el = document.getElementById(id);
-      if (!el || unlocked) return;
-      el.setAttribute('aria-hidden', 'false');
-      el.classList.add('is-shown');
-      notifTimers.push(setTimeout(() => el.classList.add('is-settled'), 420));
-      if (onShow) onShow();
+
+    const msgBadgeSvg = '<span class="lock__app-badge" aria-hidden="true"><svg viewBox="0 0 24 24" width="10" height="10" fill="#fff"><path d="M12 3C6.5 3 2 6.8 2 11.4c0 2.5 1.3 4.8 3.5 6.3-.2 1.4-.9 2.6-1.6 3.3 1.7-.1 3.5-.7 4.9-1.6 1 .3 2.1.4 3.2.4 5.5 0 10-3.8 10-8.4S17.5 3 12 3Z"/></svg></span>';
+    const cameos = [
+      {
+        name: 'Paul Hudson', initials: 'PH', hi: '#6f96c8', lo: '#476898',
+        lines: [
+          'Wait, you actually finished all 100 Days of SwiftUI and shipped 10 apps?',
+          'Quick question, how did you make Liquid Glass look this clean in CSS?'
+        ]
+      },
+      {
+        name: 'Craig Federighi', initials: 'CF', hi: '#9aa3b2', lo: '#646d7d',
+        lines: [
+          'Okay, who leaked the iOS 27 Lock Screen to your portfolio?',
+          'Just showed Tim your apps. We think you\u2019re going to love our offer.'
+        ]
+      },
+      {
+        name: 'Tim Cook', initials: 'TC', hi: '#7986a8', lo: '#4b5574',
+        lines: ['Good morning! Just downloaded NeuroNook. Incredible work.']
+      },
+      {
+        name: 'Jony Ive', initials: 'JI', hi: '#8c9199', lo: '#575b63',
+        lines: ['The chamfered radius on these squircles is deeply moving.']
+      },
+      {
+        name: 'Theo Browne', initials: 'TB', hi: '#907ec4', lo: '#5e4d94',
+        lines: [
+          'I was ready to roast this portfolio on stream but it\u2019s actually kind of cracked.',
+          'Zero trackers, zero bloat, 10 shipped apps. Rare non-skill issue.'
+        ]
+      },
+      {
+        name: 'Lauren Tan', initials: 'LT', hi: '#cc818d', lo: '#98525f',
+        lines: [
+          'Wait this is so clean. Are you free for a quick chat this week?',
+          'Sending this straight to the team Slack. Love the craft here.'
+        ]
+      },
+      {
+        name: 'Andrej Karpathy', initials: 'AK', hi: '#679e92', lo: '#3f7066',
+        lines: [
+          '8,685 contributions? Okay you\u2019re definitely not just vibe coding.',
+          'This portfolio has surprisingly high signal-to-noise ratio.'
+        ]
+      }
+    ];
+    // Shuffle senders (Fisher-Yates) and pick one line per sender so no sender repeats in a visit.
+    for (let i = cameos.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [cameos[i], cameos[j]] = [cameos[j], cameos[i]];
+    }
+    const picked = cameos.map((c) => ({
+      kind: 'contact',
+      name: c.name,
+      initials: c.initials,
+      hi: c.hi,
+      lo: c.lo,
+      text: c.lines[Math.floor(Math.random() * c.lines.length)]
+    }));
+
+    const queue = [
+      { delay: 450, item: { kind: 'app', name: 'NeuroNook', icon: 'images/apps/neuronook.webp', text: 'Time for your daily mood check-in.' } },
+      { delay: 1650, item: picked[0] },
+      { delay: 3300, item: picked[1] },
+      { delay: 5600, item: { kind: 'wes', name: 'Wes Keetch', text: 'Swipe up to see my Portfolio' } },
+      { delay: 9200, item: picked[2] },
+      { delay: 13400, item: picked[3] },
+      { delay: 18200, item: picked[4] },
+      { delay: 23500, item: picked[5] },
+      { delay: 29500, item: picked[6] }
+    ];
+
+    const ageLabels = ['now', 'just now', '1m ago', '2m ago'];
+    const visibleSlots = [];
+    const MAX_VISIBLE = 4;
+
+    const createNotifSlot = (item) => {
+      const slot = document.createElement('div');
+      slot.className = 'lock__slot';
+      const inner = document.createElement('div');
+      inner.className = 'lock__slot-inner';
+      const card = document.createElement('div');
+      card.className = 'glass lock__notif';
+
+      if (item.kind === 'app') {
+        const ic = document.createElement('span');
+        ic.className = 'icon';
+        const img = document.createElement('img');
+        img.src = item.icon; img.alt = ''; img.width = 38; img.height = 38; img.decoding = 'async';
+        ic.append(img);
+        card.append(ic);
+      } else if (item.kind === 'wes') {
+        const ct = document.createElement('span');
+        ct.className = 'lock__contact';
+        ct.innerHTML = '<img class="lock__avatar" src="images/avatar.webp" srcset="images/avatar@2x.webp 2x" alt="" width="38" height="38">' + msgBadgeSvg;
+        card.append(ct);
+      } else {
+        const ct = document.createElement('span');
+        ct.className = 'lock__contact';
+        const mg = document.createElement('span');
+        mg.className = 'lock__monogram';
+        mg.style.setProperty('--mg-hi', item.hi);
+        mg.style.setProperty('--mg-lo', item.lo);
+        mg.setAttribute('aria-hidden', 'true');
+        mg.textContent = item.initials;
+        ct.append(mg);
+        ct.insertAdjacentHTML('beforeend', msgBadgeSvg);
+        card.append(ct);
+      }
+
+      const body = document.createElement('div');
+      body.className = 'lock__notif-body';
+      const head = document.createElement('div');
+      head.className = 'lock__notif-head';
+      const title = document.createElement('span');
+      title.className = 'lock__notif-title';
+      title.textContent = item.name;
+      const meta = document.createElement('span');
+      meta.className = 'lock__notif-meta';
+      meta.textContent = 'now';
+      head.append(title, meta);
+      const p = document.createElement('p');
+      p.className = 'lock__notif-text';
+      p.textContent = item.text;
+      body.append(head, p);
+      card.append(body);
+      inner.append(card);
+      slot.append(inner);
+      return { slot, meta };
     };
-    notifTimers.push(setTimeout(() => showNotif('notif-neuronook'), 450));
-    notifTimers.push(setTimeout(() => {
-      showNotif('notif-imsg', () => {
-        const nnMeta = document.getElementById('notif-nn-meta');
-        if (nnMeta) nnMeta.textContent = '1m ago';
+
+    const pushNotif = (item) => {
+      if (unlocked) return;
+      const entry = createNotifSlot(item);
+      lockStack.prepend(entry.slot);
+      visibleSlots.unshift(entry);
+      visibleSlots.forEach((e, idx) => {
+        e.meta.textContent = ageLabels[Math.min(idx, ageLabels.length - 1)];
       });
-    }, 1750));
-    notifTimers.push(setTimeout(() => {
-      showNotif('notif-wes', () => {
-        const imsgMeta = document.getElementById('notif-imsg-meta');
-        if (imsgMeta) imsgMeta.textContent = 'just now';
-      });
-    }, 5250));
+      void entry.slot.offsetHeight;
+      entry.slot.classList.add('is-shown');
+      notifTimers.push(setTimeout(() => entry.slot.classList.add('is-settled'), 420));
+
+      while (visibleSlots.length > MAX_VISIBLE) {
+        const oldest = visibleSlots.pop();
+        oldest.slot.classList.remove('is-shown', 'is-settled');
+        oldest.slot.classList.add('is-leaving');
+        notifTimers.push(setTimeout(() => oldest.slot.remove(), 420));
+      }
+    };
+
+    queue.forEach(({ delay, item }) => {
+      notifTimers.push(setTimeout(() => pushNotif(item), delay));
+    });
 
     const setBackgroundInert = (locked) => {
       if (headerEl) headerEl.inert = locked;
