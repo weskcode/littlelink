@@ -281,39 +281,59 @@ body {
   font-size: 0.8rem;
 }
 
-/* Smart Stack: the latest ship, then the other Mac apps. */
-.stack { margin-top: 0.85rem; }
-.stack__slides {
+/* GitHub contribution heatmap widget */
+.heatmap {
   display: block;
-  height: var(--stack-h, auto);
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scroll-snap-type: y mandatory;
-  touch-action: pan-y;
-  scrollbar-width: none;
-  border-radius: inherit;
-  transition: transform 460ms var(--spring-bouncy);
-}
-.stack__slides::-webkit-scrollbar { display: none; }
-/* Until the script measures them, overlap the slides so the widget already has its final height. */
-.stack.is-pending .stack__slides { display: grid; }
-.stack.is-pending .stack__slide { grid-area: 1 / 1; }
-.stack.is-pending .stack__slide ~ .stack__slide { visibility: hidden; }
-.stack__slide {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 0.85rem;
-  align-items: center;
-  height: var(--stack-h, auto);
-  padding: 0.9rem 2.25rem 0.9rem 0.9rem;
+  margin-top: 0.85rem;
+  padding: 0.85rem 0.95rem 0.95rem;
   color: var(--glass-ink);
   text-decoration: none;
-  border-radius: inherit;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
+  -webkit-tap-highlight-color: transparent;
 }
-.stack__slide:focus-visible { outline-offset: -3px; }
+.heatmap__inner {
+  position: relative;
+  z-index: 2;
+  transition: transform 460ms var(--spring-bouncy);
+}
+.heatmap:active .heatmap__inner {
+  transform: scale(0.975);
+  transition-duration: 140ms;
+  transition-timing-function: var(--ease-out);
+}
+.heatmap__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+.heatmap__user {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--glass-ink);
+}
+.heatmap__user svg { opacity: 0.92; flex-shrink: 0; }
+.heatmap__total {
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--glass-muted);
+}
+.heatmap__grid {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.heatmap__grid .hm-0 { fill: rgba(255, 255, 255, 0.08); }
+.heatmap__grid .hm-1 { fill: rgba(25, 135, 72, 0.68); }
+.heatmap__grid .hm-2 { fill: #1f944a; }
+.heatmap__grid .hm-3 { fill: #2ec256; }
+.heatmap__grid .hm-4 { fill: #4ae168; }
+
 /* Apple continuous squircle icon frame: soft shadow lives on the wrapper so the mask never clips it. */
 .icon {
   display: block;
@@ -330,35 +350,6 @@ body {
   object-fit: cover;
   border-radius: var(--radius-icon);
 }
-.stack__slide .icon { width: 3.5rem; height: 3.5rem; }
-.stack__eyebrow { margin: 0; font-family: var(--font-display); font-size: 0.68rem; font-weight: 600; color: var(--accent); }
-.stack__name { margin: 0.1rem 0 0.15rem; font-size: 1.05rem; font-weight: 700; letter-spacing: -0.02em; }
-.stack__desc { margin: 0; font-size: 0.85rem; line-height: 1.4; color: var(--glass-muted); text-wrap: pretty; }
-.stack__dots {
-  position: absolute;
-  z-index: 2;
-  right: 0.5rem;
-  top: 50%;
-  transform: translateY(-50%);
-  display: flex;
-  flex-direction: column;
-}
-.stack__dots[hidden] { display: none; }
-.stack__dots button {
-  width: 1.6rem;
-  height: 1.6rem;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-}
-.stack__dots button::before { content: ""; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--glass-muted); opacity: 0.45; transition: background-color 200ms var(--ease-out), opacity 200ms var(--ease-out); }
-.stack__dots button[aria-current="true"]::before { background: var(--glass-ink); opacity: 1; }
-/* The focus ring hugs the dot, not the full tap target. */
-.stack__dots button:focus-visible { outline-width: 1.5px; outline-offset: -0.45rem; }
 
 /* App grid
    ------------------------------------------------------------------ */
@@ -747,7 +738,6 @@ dialog.sheet::backdrop { background: var(--scrim); }
   .app__label { font-size: 0.6875rem; }
   .app__new { margin-right: 0.15rem; }
   .profile__avatar { width: 3.5rem; height: 3.5rem; }
-  .stack__slide .icon { width: 3rem; height: 3rem; }
   .dock { gap: 0.4rem; padding: 0.6rem; }
 }
 
@@ -757,7 +747,6 @@ dialog.sheet::backdrop { background: var(--scrim); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stack__slide { transition: none; transform: none !important; }
   .icon, .sheet__primary, .site-footer { transition: none; }
   .app:active .icon, .dock a:active .icon, .app:hover .icon, .dock a:hover .icon, .sheet__primary:active { transform: none; }
 }
@@ -778,12 +767,12 @@ dialog.sheet::backdrop { background: var(--scrim); }
 /* Unlock: the icons and the widget contents zoom in from the edges, like an iOS unlock.
    The glass panels stay still: moving a blurred panel re-blurs it every frame and drops frames. */
 @media (prefers-reduced-motion: no-preference) {
-  :root:not(.is-locked) :is(.profile > *, .stack__slides, .apps li, .dock a) {
+  :root:not(.is-locked) :is(.profile > *, .heatmap__inner, .apps li, .dock a) {
     animation: unlock-in 300ms var(--spring) backwards;
     animation-delay: calc(var(--i, 0) * 14ms);
   }
   .profile > * { --i: 0; --uy: -24px; }
-  .stack__slides { --i: 1; --uy: -14px; }
+  .heatmap__inner { --i: 1; --uy: -14px; }
   .apps li { --i: 2; --uy: -4px; }
   .apps li:nth-child(n+5) { --i: 3; --uy: 8px; }
   :is(.apps li, .dock a):nth-child(4n+1) { --ux: -20px; }
@@ -812,8 +801,6 @@ dialog.sheet::backdrop { background: var(--scrim); }
 }
 .app:active .icon, .dock a:active .icon { transform: scale(0.9); transition-duration: 120ms; transition-timing-function: var(--ease-out); }
 .app:active::after, .dock a:active::after { opacity: 0.28; transform: translateX(-50%) scale(0.9); transition-duration: 120ms; transition-timing-function: var(--ease-out); }
-/* Scale only the inner slides on press so the blurred .stack glass panel never re-blurs per frame. */
-.stack:has(.stack__slide:active) .stack__slides { transform: scale(0.97); transition-duration: 140ms; transition-timing-function: var(--ease-out); }
 
 /* Light: a specular light on interactive glass that follows the pointer and blooms under a press. */
 .glass__light {
@@ -837,19 +824,6 @@ dialog.sheet::backdrop { background: var(--scrim); }
 }
 .is-lit > .glass__light i { opacity: 0.22; will-change: transform; }
 .is-pressed > .glass__light i { opacity: 0.4; transition-duration: 120ms; }
-
-/* Smart Stack scroll-driven depth animation */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    /* As a slide leaves, it sinks back and fades; the next one rises into place. */
-    .stack__slide > * { animation: stack-depth linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
-  }
-}
-@keyframes stack-depth {
-  0% { opacity: 0; transform: scale(0.88); }
-  35%, 65% { opacity: 1; transform: none; }
-  100% { opacity: 0; transform: scale(0.88); }
-}
 
 /* Sheet zoom: JavaScript runs the sheet open and close animations. */
 .zoom-ghost {
@@ -891,9 +865,9 @@ dialog.sheet.glass.is-moving {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .app:active .icon, .dock a:active .icon, .stack:has(.stack__slide:active) .stack__slides { transform: none; }
+  .app:active .icon, .dock a:active .icon, .heatmap:active .heatmap__inner { transform: none; }
   .app:active::after, .dock a:active::after { transform: translateX(-50%); }
-  .icon, .stack__slides { transition: none; }
+  .icon, .heatmap__inner { transition: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .glass__light { display: none; }
