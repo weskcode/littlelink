@@ -1,6 +1,6 @@
 /*
- * Home screen theme: Liquid Glass widgets and an app grid on randomized wallpapers.
- * Native SF Pro Display, SF Pro Text, and SF Pro Rounded on Apple devices.
+ * Home screen theme: Liquid Glass widgets and an app grid on a randomized wallpaper.
+ * SF Mono for display headings and metadata, SF Pro for everything else.
  */
 
 /* Reset (inlined to avoid a second render-blocking stylesheet)
@@ -26,11 +26,11 @@ a { -webkit-touch-callout: none; }
 /* Custom properties
    ------------------------------------------------------------------ */
 :root {
-  /* Native Apple system typography: SF Pro Display, SF Pro Text, and SF Pro Rounded on Apple devices,
-     with crisp geometric sans fallbacks elsewhere. Zero external font requests. */
-  --font-clock: ui-rounded, "SF Pro Rounded", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", "Adwaita Sans", system-ui, sans-serif;
-  --font-display: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", "Adwaita Sans", system-ui, sans-serif;
-  --font-body: "SF Pro Text", -apple-system, BlinkMacSystemFont, "Inter", "Adwaita Sans", system-ui, sans-serif;
+  /* Native system fonts: SF Mono and SF Pro on Apple devices, system monospace
+     and sans-serif elsewhere. Zero external font requests. */
+  --font-clock: ui-rounded, "SF Pro Rounded", "SF Pro Display", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-display: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --icon: 3.75rem;
@@ -82,71 +82,71 @@ a { -webkit-touch-callout: none; }
    The home page script picks one at random on each page load:
    Eclipse, Starlight, Horizon, Nebula.
    Lock screen uses the dramatic cosmic artwork (--lock-image);
-   home screen uses a calmer, color-paired gradient (--wall-image) for high icon readability. */
+   home screen uses a rich, luminous, color-paired gradient (--wall-image) so Liquid Glass refracts cleanly. */
 :root[data-wall="eclipse"],
 :root[data-wall="starlight"],
 :root[data-wall="horizon"],
 :root[data-wall="nebula"] {
   color-scheme: dark;
-  --glass-tint: rgba(14, 13, 22, 0.42);
-  --glass-solid: rgba(20, 19, 28, 0.84);
+  --glass-tint: rgba(18, 16, 26, 0.34);
+  --glass-solid: rgba(24, 22, 32, 0.82);
   --glass-ink: #ffffff;
   --glass-muted: rgba(255, 255, 255, 0.78);
   --glass-rule: rgba(255, 255, 255, 0.14);
   --glass-fill: rgba(255, 255, 255, 0.08);
-  --glass-rim: rgba(255, 255, 255, 0.52);
-  --glass-shadow: 0 10px 34px rgba(0, 0, 0, 0.45);
-  --scrim: rgba(0, 0, 0, 0.45);
+  --glass-rim: rgba(255, 255, 255, 0.55);
+  --glass-shadow: 0 10px 34px rgba(0, 0, 0, 0.4);
+  --scrim: rgba(0, 0, 0, 0.42);
   --focus: #ffffff;
   --label: #ffffff;
-  --label-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --label-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
   --new-dot: #ffffff;
   --wall-size: 80px 80px, 100% 100%, 100% 100%, 100% 100%;
   --lock-size: cover;
 }
-/* Eclipse: smoked obsidian with muted slate-violet mist and warm bronze dusk glow. */
+/* Eclipse: twilight slate-indigo melting into a warm amber-terracotta horizon. */
 :root[data-wall="eclipse"] {
-  --wall-color: #0d0e15;
+  --wall-color: #161426;
   --lock-image: url("../images/wallpapers/eclipse.webp");
   --wall-image:
     var(--grain),
-    radial-gradient(82% 48% at 24% 24%, rgba(118, 132, 184, 0.24), rgba(118, 132, 184, 0) 72%),
-    radial-gradient(88% 52% at 78% 76%, rgba(196, 102, 64, 0.28), rgba(196, 102, 64, 0) 72%),
-    linear-gradient(168deg, #0b0c12 0%, #151520 46%, #1c1414 78%, #0d0d13 100%);
-  --accent: #ffb58a;
+    radial-gradient(85% 48% at 24% 24%, rgba(138, 156, 224, 0.30), rgba(138, 156, 224, 0) 72%),
+    radial-gradient(92% 52% at 72% 72%, rgba(235, 126, 74, 0.38), rgba(235, 126, 74, 0) 72%),
+    linear-gradient(168deg, #161426 0%, #2a2138 42%, #4a241d 74%, #18131d 100%);
+  --accent: #ffc29c;
 }
-/* Starlight: deep midnight slate with a calm, diffuse sapphire sheen. */
+/* Starlight: luminous steel-sapphire blue with a cool ice sweep. */
 :root[data-wall="starlight"] {
-  --wall-color: #080c14;
+  --wall-color: #0c1d33;
   --lock-image: url("../images/wallpapers/starlight.webp");
   --wall-image:
     var(--grain-strong),
-    radial-gradient(86% 52% at 74% 38%, rgba(76, 128, 204, 0.30), rgba(76, 128, 204, 0) 72%),
-    radial-gradient(74% 46% at 22% 78%, rgba(124, 174, 228, 0.14), rgba(124, 174, 228, 0) 70%),
-    linear-gradient(165deg, #070a10 0%, #0e1929 48%, #0c1421 78%, #070a10 100%);
-  --accent: #a6cbff;
+    radial-gradient(80% 54% at 62% 46%, rgba(136, 194, 242, 0.32), rgba(136, 194, 242, 0) 72%),
+    radial-gradient(75% 44% at 22% 78%, rgba(88, 138, 212, 0.24), rgba(88, 138, 212, 0) 70%),
+    linear-gradient(165deg, #0c1d33 0%, #163a5f 42%, #245782 68%, #0b192b 100%);
+  --accent: #a8d4f5;
 }
-/* Horizon: deep ocean-indigo fading calmly into muted sea-teal and soft twilight coral. */
+/* Horizon: deep twilight indigo curving into luminous ocean teal and warm coral. */
 :root[data-wall="horizon"] {
-  --wall-color: #0f1628;
+  --wall-color: #131747;
   --lock-image: url("../images/wallpapers/horizon.webp");
   --wall-image:
     var(--grain),
-    radial-gradient(84% 48% at 20% 48%, rgba(44, 138, 158, 0.30), rgba(44, 138, 158, 0) 72%),
-    radial-gradient(88% 46% at 80% 72%, rgba(206, 108, 86, 0.28), rgba(206, 108, 86, 0) 72%),
-    linear-gradient(172deg, #10112b 0%, #142238 46%, #1d1b2c 78%, #0d0f1a 100%);
-  --accent: #ffa887;
+    radial-gradient(86% 48% at 22% 50%, rgba(72, 184, 204, 0.34), rgba(72, 184, 204, 0) 72%),
+    radial-gradient(95% 46% at 74% 72%, rgba(238, 132, 104, 0.42), rgba(238, 132, 104, 0) 76%),
+    linear-gradient(172deg, #131747 0%, #1d3566 44%, #284263 72%, #131538 100%);
+  --accent: #ffa88c;
 }
-/* Nebula: deep velvet ultraviolet with a restrained lavender and dusky rose haze. */
+/* Nebula: velvet royal indigo blooming into soft amethyst and dusky rose. */
 :root[data-wall="nebula"] {
-  --wall-color: #110c24;
+  --wall-color: #160e36;
   --lock-image: url("../images/wallpapers/nebula.webp");
   --wall-image:
     var(--grain),
-    radial-gradient(82% 48% at 26% 28%, rgba(114, 84, 204, 0.32), rgba(114, 84, 204, 0) 72%),
-    radial-gradient(84% 48% at 76% 74%, rgba(182, 92, 154, 0.24), rgba(182, 92, 154, 0) 72%),
-    linear-gradient(166deg, #0e0b1f 0%, #1c1540 46%, #241633 78%, #0f0b1c 100%);
-  --accent: #c8b6ff;
+    radial-gradient(82% 48% at 28% 28%, rgba(168, 122, 255, 0.32), rgba(168, 122, 255, 0) 72%),
+    radial-gradient(86% 48% at 74% 72%, rgba(232, 126, 186, 0.28), rgba(232, 126, 186, 0) 72%),
+    linear-gradient(168deg, #160e36 0%, #2f1e6b 42%, #48287f 68%, #160d30 100%);
+  --accent: #d8beff;
 }
 /* Fallback for privacy.html or no-JS */
 :root:not([data-wall]) {
@@ -178,7 +178,7 @@ a { -webkit-touch-callout: none; }
 
 /* Base
    ------------------------------------------------------------------ */
-html, body { overflow-x: clip; }
+html, body { overflow-x: clip; overscroll-behavior: none; }
 html {
   background-color: var(--wall-color);
   background-image: var(--wall-image);
@@ -194,27 +194,9 @@ body {
   background: transparent;
   color: var(--glass-ink);
   font-family: var(--font-body);
-  font-optical-sizing: auto;
-  text-rendering: optimizeLegibility;
+  text-rendering: optimizeSpeed;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-}
-/* Home screen stays pinned to the viewport like iOS SpringBoard: no vertical, horizontal, or diagonal page scroll. */
-html.home-page,
-html.home-page body {
-  height: var(--app-h, 100dvh);
-  min-height: 0;
-  overflow: hidden;
-  overscroll-behavior: none;
-}
-html.home-page body {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  touch-action: manipulation;
-  -webkit-user-select: none;
-  user-select: none;
-  -webkit-touch-callout: none;
 }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
@@ -225,16 +207,9 @@ html.home-page body {
   max-width: 26rem;
   margin: 0 auto;
   min-height: 0;
-  padding: calc(env(safe-area-inset-top) + clamp(0.6rem, 1.8dvh, 1rem)) 1rem 0;
+  padding: calc(env(safe-area-inset-top) + 1rem) 1rem 0;
   display: flex;
   flex-direction: column;
-}
-.profile { flex-shrink: 0; }
-.screen main {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-height: 0;
 }
 
 /* Liquid Glass
@@ -279,18 +254,18 @@ html.home-page body {
 .profile h1 {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(1.55rem, 7vw, 2rem);
-  line-height: 1.06;
-  letter-spacing: -0.035em;
+  font-weight: 600;
+  font-size: clamp(1.65rem, 8.2vw, 2.25rem);
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+  word-spacing: -0.25em;
+  text-transform: lowercase;
   overflow-wrap: anywhere;
 }
 .profile__time {
   margin: 0;
-  font-family: var(--font-body);
-  font-size: 0.78rem;
-  font-weight: 500;
-  letter-spacing: -0.01em;
+  font-family: var(--font-display);
+  font-size: 0.74rem;
   font-variant-numeric: tabular-nums;
   color: var(--glass-muted);
   display: flex;
@@ -303,13 +278,11 @@ html.home-page body {
   margin: 0.6rem 0 0;
   padding-top: 0.6rem;
   border-top: 1px solid var(--glass-rule);
-  font-size: 0.84rem;
-  letter-spacing: -0.01em;
-  color: var(--glass-muted);
+  font-size: 0.8rem;
 }
 
 /* Smart Stack: the latest ship, then the other Mac apps. */
-.stack { margin-top: clamp(0.55rem, 1.4dvh, 0.85rem); }
+.stack { margin-top: 0.85rem; }
 .stack__slides {
   display: block;
   height: var(--stack-h, auto);
@@ -358,9 +331,9 @@ html.home-page body {
   border-radius: var(--radius-icon);
 }
 .stack__slide .icon { width: 3.5rem; height: 3.5rem; }
-.stack__eyebrow { margin: 0; font-family: var(--font-body); font-size: 0.72rem; font-weight: 600; letter-spacing: -0.01em; color: var(--accent); }
-.stack__name { margin: 0.12rem 0 0.15rem; font-family: var(--font-display); font-size: 1.04rem; font-weight: 700; letter-spacing: -0.025em; }
-.stack__desc { margin: 0; font-size: 0.84rem; line-height: 1.38; letter-spacing: -0.01em; color: var(--glass-muted); text-wrap: pretty; }
+.stack__eyebrow { margin: 0; font-family: var(--font-display); font-size: 0.68rem; font-weight: 600; color: var(--accent); }
+.stack__name { margin: 0.1rem 0 0.15rem; font-size: 1.05rem; font-weight: 700; letter-spacing: -0.02em; }
+.stack__desc { margin: 0; font-size: 0.85rem; line-height: 1.4; color: var(--glass-muted); text-wrap: pretty; }
 .stack__dots {
   position: absolute;
   z-index: 2;
@@ -391,11 +364,11 @@ html.home-page body {
    ------------------------------------------------------------------ */
 .apps {
   list-style: none;
-  margin: clamp(0.85rem, 2.4dvh, 1.6rem) 0 0;
+  margin: 1.6rem 0 0;
   padding: 0 0.25rem;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(0.7rem, 1.9dvh, 1.35rem) 0.4rem;
+  gap: 1.35rem 0.4rem;
 }
 .app {
   display: flex;
@@ -409,10 +382,10 @@ html.home-page body {
 }
 .app__label {
   max-width: 100%;
-  font-size: 0.74rem;
-  font-weight: 500;
+  font-size: 0.75rem;
+  font-weight: 600;
   line-height: 1.2;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
   text-shadow: var(--label-shadow);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -436,12 +409,11 @@ html.home-page body {
 :root.is-locked .lock {
   position: fixed;
   inset: 0;
-  height: var(--app-h, 100dvh);
   z-index: 20;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: calc(env(safe-area-inset-top) + clamp(1.75rem, 5.5dvh, 3.5rem)) 1.25rem max(0.75rem, env(safe-area-inset-bottom));
+  padding: calc(env(safe-area-inset-top) + clamp(2rem, 6dvh, 3.5rem)) 1.25rem max(0.85rem, env(safe-area-inset-bottom));
   background-color: var(--wall-color);
   background-image: var(--lock-image, var(--wall-image));
   background-size: var(--lock-size, var(--wall-size));
@@ -483,7 +455,7 @@ html.home-page body {
 }
 .lock__date {
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-size: 1.12rem;
   font-weight: 500;
   letter-spacing: -0.015em;
@@ -493,7 +465,7 @@ html.home-page body {
 .lock__time {
   margin: 0.12rem 0 0;
   font-family: var(--font-clock);
-  font-size: clamp(5rem, 21vw, 5.9rem);
+  font-size: clamp(4.8rem, 20vw, 5.8rem);
   font-weight: 600;
   line-height: 0.94;
   letter-spacing: -0.03em;
@@ -505,7 +477,7 @@ html.home-page body {
   width: 100%;
   max-width: 24rem;
   margin-top: auto;
-  margin-bottom: 1.4rem;
+  margin-bottom: 1.25rem;
   display: flex;
   flex-direction: column;
 }
@@ -526,7 +498,7 @@ html.home-page body {
   grid-template-rows: 1fr;
   opacity: 1;
   transform: none;
-  margin-bottom: 0.62rem;
+  margin-bottom: 0.6rem;
   pointer-events: auto;
 }
 .lock__slot.is-shown:last-child { margin-bottom: 0; }
@@ -542,7 +514,7 @@ html.home-page body {
   grid-template-columns: auto minmax(0, 1fr);
   gap: 0.75rem;
   align-items: center;
-  padding: 0.78rem 0.9rem;
+  padding: 0.75rem 0.88rem;
   border-radius: 1.45rem;
   color: var(--glass-ink);
 }
@@ -606,7 +578,7 @@ html.home-page body {
   background: none;
   color: var(--label);
   cursor: pointer;
-  padding: 0.6rem 1.5rem 0.25rem;
+  padding: 0.55rem 1.5rem 0.25rem;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -635,9 +607,10 @@ html.home-page body {
 /* Dock
    ------------------------------------------------------------------ */
 .dock-wrap {
-  flex-shrink: 0;
+  position: sticky;
+  bottom: 0;
   margin-top: auto;
-  padding: clamp(0.5rem, 1.5dvh, 1.25rem) 0 0.25rem;
+  padding: 1.5rem 0 0.35rem;
   pointer-events: none; /* the clear band above the dock must not catch taps meant for the apps under it */
 }
 .dock {
@@ -694,10 +667,10 @@ dialog.sheet::backdrop { background: var(--scrim); }
 .sheet__grabber { width: 2.25rem; height: 0.3rem; border-radius: 1rem; background: var(--glass-rule); margin: 0 auto 0.9rem; }
 .sheet__head { display: flex; gap: 0.9rem; align-items: center; padding-right: 2.5rem; }
 .sheet__head .icon { width: 4.25rem; height: 4.25rem; }
-.sheet__head h2 { margin: 0; font-family: var(--font-display); font-size: 1.28rem; font-weight: 700; letter-spacing: -0.025em; }
+.sheet__head h2 { margin: 0; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
 .sheet__head h2:focus { outline: none; }
-.sheet__plat { margin: 0.15rem 0 0; font-family: var(--font-body); font-size: 0.78rem; font-weight: 500; letter-spacing: -0.01em; color: var(--glass-muted); }
-.sheet__desc { margin: 0.9rem 0 1rem; font-size: 0.94rem; line-height: 1.45; letter-spacing: -0.01em; color: var(--glass-muted); text-wrap: pretty; }
+.sheet__plat { margin: 0.15rem 0 0; font-family: var(--font-display); font-size: 0.72rem; color: var(--glass-muted); }
+.sheet__desc { margin: 0.9rem 0 1rem; font-size: 0.95rem; line-height: 1.45; color: var(--glass-muted); text-wrap: pretty; }
 .sheet__primary {
   display: flex;
   justify-content: center;
@@ -708,8 +681,7 @@ dialog.sheet::backdrop { background: var(--scrim); }
   border-radius: 999px;
   background: var(--hl);
   color: var(--on-hl);
-  font: 600 0.96rem var(--font-body);
-  letter-spacing: -0.015em;
+  font: 700 1rem var(--font-body);
   text-decoration: none;
   cursor: pointer;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 4px 14px rgba(0, 0, 0, 0.18);
@@ -779,28 +751,9 @@ dialog.sheet::backdrop { background: var(--scrim); }
   .dock { gap: 0.4rem; padding: 0.6rem; }
 }
 
-/* Compact mobile & in-app browser viewports (Instagram/X/TikTok toolbars) keep the entire home screen on one locked page. */
-@media (max-height: 46rem) and (max-width: 39.99rem) {
-  :root.home-page { --icon: clamp(2.95rem, 7.6dvh, 3.6rem); }
-  .profile { padding: 0.72rem 0.9rem; gap: 0.12rem 0.75rem; }
-  .profile__avatar { width: 3.45rem; height: 3.45rem; }
-  .profile h1 { font-size: clamp(1.35rem, 6vw, 1.68rem); }
-  .profile__tag { margin-top: 0.42rem; padding-top: 0.42rem; font-size: 0.78rem; }
-  .stack__slide { padding: 0.65rem 2rem 0.65rem 0.8rem; gap: 0.7rem; }
-  .stack__slide .icon { width: 2.9rem; height: 2.9rem; }
-  .stack__name { font-size: 0.95rem; }
-  .stack__desc { font-size: 0.78rem; line-height: 1.3; }
-  .app { gap: 0.25rem; }
-  .app__label { font-size: 0.69rem; }
-  .dock { padding: 0.52rem; border-radius: 1.7rem; }
-  .site-footer { margin: 0.1rem auto max(0.4rem, env(safe-area-inset-bottom)); }
-  .lock__time { font-size: clamp(4.2rem, 16vw, 5rem); }
-  .lock__stack { margin-bottom: 0.9rem; }
-  .lock__notif { padding: 0.68rem 0.82rem; }
-}
-/* Very short viewports (e.g. phone in landscape or tight in-app WebView) allow vertical scrolling inside .screen so nothing clips. */
-@media (max-height: 34rem) {
-  :root.home-page:not(.framed) .screen { overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
+/* On short screens the dock scrolls with the page, so it never covers the apps. */
+@media (max-height: 40rem) {
+  .dock-wrap { position: static; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -977,9 +930,9 @@ dialog.sheet.glass.is-moving {
 
 /* Per-wallpaper iPhone hardware finishes. */
 :root.framed[data-wall="eclipse"]   { --metal-hi: #cf9c84; --metal: #6a524a; --metal-lo: #241b1a; }
-:root.framed[data-wall="starlight"] { --metal-hi: #9aa7b8; --metal: #434b57; --metal-lo: #171a21; }
-:root.framed[data-wall="horizon"]   { --metal-hi: #9ca5d8; --metal: #484f86; --metal-lo: #1b1d3b; }
-:root.framed[data-wall="nebula"]    { --metal-hi: #b5a3dc; --metal: #5a4b85; --metal-lo: #211a3b; }
+:root.framed[data-wall="starlight"] { --metal-hi: #8fa6bc; --metal: #465d73; --metal-lo: #1d2936; }
+:root.framed[data-wall="horizon"]   { --metal-hi: #8a9bd6; --metal: #3e4e8f; --metal-lo: #1a2145; }
+:root.framed[data-wall="nebula"]    { --metal-hi: #ad96cc; --metal: #5c467f; --metal-lo: #271d3a; }
 :root.framed {
   background-color: var(--stage-color);
   background-image: var(--stage-image);
@@ -1069,15 +1022,16 @@ dialog.sheet.glass.is-moving {
     0 0 0 15px var(--metal),
     0 0 0 16px var(--metal-hi),
     0 0 0 18px var(--metal-lo);
-  overflow: hidden;
-  overscroll-behavior: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
   /* A scroll container's own background stays put while its content scrolls. */
   background-color: var(--wall-color);
   background-image: var(--wall-image);
   background-size: var(--wall-size);
 }
 .framed .screen::-webkit-scrollbar { display: none; }
-.framed .profile h1 { font-size: 1.9rem; }
+.framed .profile h1 { font-size: 2.18rem; }
 .framed .dock-wrap { padding-bottom: 1.5rem; }
 :root.framed.is-locked .screen { overflow: hidden; }
 :root.framed.is-locked .lock {
@@ -1088,7 +1042,7 @@ dialog.sheet.glass.is-moving {
   padding: 5.5rem 1rem 0.9rem;
   border-radius: inherit;
 }
-:root.framed .lock__time { font-size: 5.3rem; }
+:root.framed .lock__time { font-size: 5.2rem; }
 :root.framed .lock__stack { margin-bottom: 1.15rem; }
 .framed .status__time { transition: opacity 200ms var(--ease-out); }
 :root.framed.is-locked .status__time { opacity: 0; }
@@ -1120,9 +1074,9 @@ dialog.sheet.glass.is-moving {
   margin: 0 -1rem 0.35rem;
   padding: 0 2rem 0 2.4rem;
   color: var(--label);
-  font: 600 0.96rem/1 var(--font-body);
+  font: 600 1.05rem/1 var(--font-body);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.01em;
 }
 .framed .status__island {
   position: relative;
@@ -1194,10 +1148,11 @@ dialog.sheet.glass.is-moving {
   padding-bottom: 1rem;
   border-bottom: 1px solid var(--glass-rule);
   font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: 600;
   font-size: clamp(1.75rem, 7.5vw, 2.25rem);
-  line-height: 1.05;
-  letter-spacing: -0.03em;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  word-spacing: -0.2em;
 }
 .container-left section + section { margin-top: 1.75rem; }
 .container-left h2 {

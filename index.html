@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="home-page">
+<html lang="en">
 
 <head>
 <meta charset="utf-8">
@@ -12,16 +12,16 @@
 <link rel="canonical" href="https://weskcode.github.io/littlelink/">
 <meta name="author" content="Wes Keetch">
 
-<meta name="theme-color" content="#0d0e16" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0d0e16" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#161426" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161426" media="(prefers-color-scheme: dark)">
 <script>
   // Pick a random wallpaper on each load. The browser bar color matches the edges of the wallpaper.
   (function () {
     var walls = {
-      eclipse:   ['#0d0d14', '#0d0d14'],
-      starlight: ['#08090d', '#08090d'],
-      horizon:   ['#1a183b', '#1a183b'],
-      nebula:    ['#121236', '#121236']
+      eclipse:   ['#161426', '#161426'],
+      starlight: ['#0c1d33', '#0c1d33'],
+      horizon:   ['#131747', '#131747'],
+      nebula:    ['#160e36', '#160e36']
     };
     var keys = Object.keys(walls);
     var wall = keys[Math.floor(Math.random() * keys.length)];
@@ -51,8 +51,6 @@
         bars[0].content = colors[0];
         bars[1].content = colors[1];
       }
-      var vh = (window.visualViewport && window.visualViewport.height) || innerHeight;
-      root.style.setProperty('--app-h', Math.round(vh) + 'px');
       if (!framed) return;
       var z = Math.min(1, (innerHeight - 72) / 886, (innerWidth - 72) / 430);
       root.style.setProperty('--z', z);
@@ -61,11 +59,9 @@
     };
     fit();
     var rf = 0;
-    var scheduleFit = function () {
+    addEventListener('resize', function () {
       if (!rf) rf = requestAnimationFrame(function () { rf = 0; fit(); });
-    };
-    addEventListener('resize', scheduleFit);
-    if (window.visualViewport) window.visualViewport.addEventListener('resize', scheduleFit);
+    });
   })();
 </script>
 
@@ -852,7 +848,6 @@
 
     const rubberDown = (d) => Math.min(28, Math.sqrt(d) * 3);
 
-    // Block in-app WebView (Instagram/X/TikTok) from hijacking vertical swipe gestures on the lock screen.
     lockEl.addEventListener('touchmove', (e) => {
       if (!unlocked) e.preventDefault();
     }, { passive: false });
@@ -930,16 +925,6 @@
       }
     });
   }
-
-  // Prevent stray page rubber-band bounce in iOS Safari and in-app WebViews (Instagram/X/TikTok),
-  // while keeping Smart Stack swiping, scrollable sheets, and ultra-short landscape scrolling intact.
-  document.addEventListener('touchmove', (e) => {
-    if (document.documentElement.classList.contains('is-locked')) return;
-    if (e.target.closest('.stack__slides, dialog.sheet')) return;
-    const scr = document.querySelector('.screen');
-    if (scr && getComputedStyle(scr).overflowY === 'auto' && scr.scrollHeight > scr.clientHeight + 1) return;
-    e.preventDefault();
-  }, { passive: false });
 
   // Specular light on the interactive glass: it follows the pointer and blooms under a press.
   // It tracks the input directly, so it stays on with reduced motion. CSS hides it with reduced transparency.
