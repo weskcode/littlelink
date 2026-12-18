@@ -1008,7 +1008,7 @@ dialog.sheet.glass.is-moving {
     0 0 0 15px var(--metal),
     0 0 0 16px var(--metal-hi),
     0 0 0 18px var(--metal-lo);
-  overflow-y: auto;
+  overflow: hidden;
   overscroll-behavior: none;
   scrollbar-width: none;
   /* A scroll container's own background stays put while its content scrolls. */
@@ -1018,7 +1018,13 @@ dialog.sheet.glass.is-moving {
 }
 .framed .screen::-webkit-scrollbar { display: none; }
 .framed .profile h1 { font-size: 2.18rem; }
-.framed .dock-wrap { padding-bottom: 1.5rem; }
+.framed .dock-wrap {
+  position: relative;
+  bottom: auto;
+  flex-shrink: 0;
+  padding-top: 0.5rem;
+  padding-bottom: 1.15rem;
+}
 :root.framed.is-locked .screen { overflow: hidden; }
 :root.framed.is-locked .lock {
   position: absolute;
@@ -1058,16 +1064,16 @@ dialog.sheet.glass.is-moving {
   }
 }
 
-/* Status bar with the Dynamic Island. Content scrolls under it, as on iOS. */
+/* Status bar with the Dynamic Island. */
 .framed .status {
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 5;
+  flex-shrink: 0;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  height: 3.6rem;
-  margin: 0 -1rem 0.35rem;
+  height: 3.35rem;
+  margin: 0 -1rem 0.25rem;
   padding: 0 2rem 0 2.4rem;
   color: var(--label);
   font: 600 1.05rem/1 var(--font-body);
