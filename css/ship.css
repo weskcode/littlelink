@@ -1,6 +1,6 @@
 /*
- * Home screen theme: Liquid Glass widgets and an app grid on a randomized wallpaper.
- * SF Mono for display headings and metadata, SF Pro for everything else.
+ * Home screen theme: Liquid Glass widgets and an app grid on randomized wallpapers.
+ * Native SF Pro Display, SF Pro Text, and SF Pro Rounded on Apple devices.
  */
 
 /* Reset (inlined to avoid a second render-blocking stylesheet)
@@ -26,10 +26,11 @@ a { -webkit-touch-callout: none; }
 /* Custom properties
    ------------------------------------------------------------------ */
 :root {
-  /* Native system fonts: SF Mono and SF Pro on Apple devices, system monospace
-     and sans-serif elsewhere. Zero external font requests. */
-  --font-display: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
-  --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  /* Native Apple system typography: SF Pro Display, SF Pro Text, and SF Pro Rounded on Apple devices,
+     with crisp geometric sans fallbacks elsewhere. Zero external font requests. */
+  --font-clock: ui-rounded, "SF Pro Rounded", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", "Adwaita Sans", system-ui, sans-serif;
+  --font-display: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", "Adwaita Sans", system-ui, sans-serif;
+  --font-body: "SF Pro Text", -apple-system, BlinkMacSystemFont, "Inter", "Adwaita Sans", system-ui, sans-serif;
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --icon: 3.75rem;
@@ -77,33 +78,52 @@ a { -webkit-touch-callout: none; }
   }
 }
 
-/* ---------- Wallpapers (light, then dark) ----------
+/* ---------- Wallpapers ----------
    The home page script picks one at random on each page load:
-   Ember, Glacier, Dusk, Paper, Meadow, Amethyst, Dune, Lagoon.
-   Without the script, Glacier shows. */
-/* Ember: the brand red. Coral sunrise in light mode, deep ember in dark mode. */
-:root[data-wall="ember"] {
-  --wall-color: #f6b29a;
-  --wall-image: var(--grain), radial-gradient(95% 58% at 50% 54%, rgba(240, 83, 61, 0.72), rgba(255, 155, 123, 0.35) 58%, rgba(246, 178, 154, 0) 92%), linear-gradient(170deg, #f6b29a 0%, #ffb598 35%, #f58c73 68%, #f6b29a 100%);
-  --wall-size: 80px 80px, 100% 100%, 100% 100%;
-  --label: #1f1a17;
-  --label-shadow: 0 1px 1px rgba(255, 255, 255, 0.35);
-  --accent: #b3131b;
-  --new-dot: #b3131b;
+   Eclipse, Starlight, Horizon, Nebula.
+   Without the script (and on privacy.html), Eclipse shows. */
+:root[data-wall="eclipse"],
+:root[data-wall="starlight"],
+:root[data-wall="horizon"],
+:root[data-wall="nebula"] {
+  color-scheme: dark;
+  --glass-tint: rgba(14, 13, 22, 0.42);
+  --glass-solid: rgba(20, 19, 28, 0.84);
+  --glass-ink: #ffffff;
+  --glass-muted: rgba(255, 255, 255, 0.78);
+  --glass-rule: rgba(255, 255, 255, 0.14);
+  --glass-fill: rgba(255, 255, 255, 0.08);
+  --glass-rim: rgba(255, 255, 255, 0.52);
+  --glass-shadow: 0 10px 34px rgba(0, 0, 0, 0.45);
+  --scrim: rgba(0, 0, 0, 0.45);
+  --focus: #ffffff;
+  --label: #ffffff;
+  --label-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+  --new-dot: #ffffff;
+  --wall-size: cover;
 }
-@media (prefers-color-scheme: dark) {
-  :root[data-wall="ember"] {
-    --wall-color: #3d0910;
-    --wall-image: var(--grain), radial-gradient(85% 48% at 75% 24%, rgba(255, 120, 68, 0.36), rgba(255, 120, 68, 0) 70%), linear-gradient(170deg, #3d0910 0%, #9a181c 36%, #680d16 70%, #3d0910 100%);
-    --wall-size: 80px 80px, 100% 100%, 100% 100%;
-    --label: #ffffff;
-    --label-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
-    --accent: #ffc6a1;
-    --new-dot: #ffffff;
-  }
+:root[data-wall="eclipse"] {
+  --wall-color: #0d0d14;
+  --wall-image: url("../images/wallpapers/eclipse.webp");
+  --accent: #ffb58a;
 }
-/* Glacier: grainy steel blue with a pale light sweep (Wes's reference image). */
-:root:not([data-wall]), :root[data-wall="glacier"] {
+:root[data-wall="starlight"] {
+  --wall-color: #08090d;
+  --wall-image: url("../images/wallpapers/starlight.webp");
+  --accent: #a6cbff;
+}
+:root[data-wall="horizon"] {
+  --wall-color: #1a183b;
+  --wall-image: url("../images/wallpapers/horizon.webp");
+  --accent: #ffa887;
+}
+:root[data-wall="nebula"] {
+  --wall-color: #121236;
+  --wall-image: url("../images/wallpapers/nebula.webp");
+  --accent: #c8b6ff;
+}
+/* Fallback for privacy.html or no-JS */
+:root:not([data-wall]) {
   --wall-color: #8bb4cc;
   --wall-image: var(--grain-mix), radial-gradient(78% 58% at 54% 52%, rgba(240, 247, 249, 0.62), rgba(240, 247, 249, 0) 72%), linear-gradient(165deg, #8bb4cc 0%, #588eb1 38%, #7ba6c0 72%, #8bb4cc 100%);
   --wall-size: 80px 80px, 100% 100%, 100% 100%;
@@ -116,7 +136,7 @@ a { -webkit-touch-callout: none; }
   --glass-tint: rgba(240, 247, 250, 0.4);
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-wall]), :root[data-wall="glacier"] {
+  :root:not([data-wall]) {
     --wall-color: #0e2436;
     --wall-image: var(--grain-strong), radial-gradient(75% 56% at 55% 52%, rgba(150, 195, 220, 0.28), rgba(150, 195, 220, 0) 72%), linear-gradient(165deg, #0e2436 0%, #173f5c 42%, #285f82 66%, #0e2436 100%);
     --wall-size: 80px 80px, 100% 100%, 100% 100%;
@@ -130,182 +150,6 @@ a { -webkit-touch-callout: none; }
   }
 }
 
-/* Paper: the warm editorial palette. Paper 50 canvas, Graphite ink, Coral accent, Indigo actions. */
-:root[data-wall="paper"] {
-  --wall-color: #F3F1EC;
-  --wall-image: var(--grain-ink), radial-gradient(65% 38% at 12% 16%, rgba(228, 235, 254, 0.85), rgba(228, 235, 254, 0) 70%), radial-gradient(65% 42% at 88% 82%, rgba(255, 228, 222, 0.9), rgba(255, 228, 222, 0) 70%), linear-gradient(180deg, #F3F1EC 0%, #FBF6ED 45%, #F3F1EC 100%);
-  --wall-size: 80px 80px, 100% 100%, 100% 100%, 100% 100%;
-  --label: #1F1E1C;
-  --label-shadow: none;
-  --accent: #B1432C;
-  --new-dot: #E2664B;
-  --glass-tint: rgba(251, 246, 237, 0.55);
-  --glass-solid: rgba(243, 241, 236, 0.9);
-  --glass-ink: #1F1E1C;
-  --glass-muted: #6B6F76;
-  --glass-rule: rgba(31, 30, 28, 0.1);
-  --glass-fill: rgba(31, 30, 28, 0.05);
-  --glass-rim: rgba(255, 255, 255, 0.95);
-  --glass-shadow: 0 1px 2px rgba(31, 30, 28, 0.06), 0 10px 30px rgba(31, 30, 28, 0.08);
-  --focus: #3A4FD1;
-}
-:root[data-wall="paper"] :is(#sheet-aiquest, #sheet-cheatsheet, #sheet-neuronook, #sheet-sunhat, #sheet-rhoids, #sheet-nudge, #sheet-tweetstreak, #sheet-words-of-winter, #sheet-quotereaper, #sheet-unstuck, #sheet-mail) { --hl: #3A4FD1; }
-@media (prefers-color-scheme: dark) {
-  :root[data-wall="paper"] {
-    --wall-color: #1F1E1C;
-    --wall-image: var(--grain), radial-gradient(72% 38% at 88% 82%, rgba(177, 67, 44, 0.28), rgba(177, 67, 44, 0) 70%), radial-gradient(65% 34% at 12% 16%, rgba(58, 79, 209, 0.18), rgba(58, 79, 209, 0) 70%), linear-gradient(180deg, #1F1E1C 0%, #262521 50%, #1F1E1C 100%);
-    --label: #F3F1EC;
-    --label-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
-    --accent: #EC7E65;
-    --new-dot: #EC7E65;
-    --glass-tint: rgba(60, 58, 54, 0.5);
-    --glass-solid: rgba(37, 36, 32, 0.92);
-    --glass-ink: #F3F1EC;
-    --glass-muted: #9DA2A9;
-    --glass-rule: rgba(243, 241, 236, 0.12);
-    --glass-fill: rgba(243, 241, 236, 0.06);
-    --glass-rim: rgba(243, 241, 236, 0.28);
-    --glass-shadow: 0 10px 34px rgba(0, 0, 0, 0.35);
-    --focus: #A5BBFF;
-    --on-hl: #1F1E1C;
-  }
-  :root[data-wall="paper"] :is(#sheet-aiquest, #sheet-cheatsheet, #sheet-neuronook, #sheet-sunhat, #sheet-rhoids, #sheet-nudge, #sheet-tweetstreak, #sheet-words-of-winter, #sheet-quotereaper, #sheet-unstuck, #sheet-mail) { --hl: #A5BBFF; }
-}
-
-/* Dusk: Indigo sky into a Coral horizon, from the same palette. */
-:root[data-wall="dusk"] {
-  --wall-color: #d8e1fe;
-  --wall-image: var(--grain), radial-gradient(95% 48% at 50% 68%, rgba(255, 162, 140, 0.82), rgba(254, 201, 189, 0.48) 54%, rgba(216, 225, 254, 0) 90%), linear-gradient(180deg, #d8e1fe 0%, #c9d6fe 42%, #d8e1fe 100%);
-  --wall-size: 80px 80px, 100% 100%, 100% 100%;
-  --label: #1F1E1C;
-  --label-shadow: 0 1px 1px rgba(255, 255, 255, 0.4);
-  --accent: #3245AC;
-  --new-dot: #E2664B;
-}
-@media (prefers-color-scheme: dark) {
-  :root[data-wall="dusk"] {
-    --wall-color: #10175F;
-    --wall-image: var(--grain), radial-gradient(110% 44% at 50% 74%, rgba(236, 126, 101, 0.72), rgba(177, 67, 44, 0.38) 46%, rgba(16, 23, 95, 0) 84%), linear-gradient(180deg, #10175F 0%, #202E84 52%, #10175F 100%);
-    --wall-size: 80px 80px, 100% 100%, 100% 100%;
-    --label: #ffffff;
-    --label-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
-    --accent: #FFA28C;
-    --new-dot: #FFA28C;
-  }
-}
-
-/* Meadow: Pacific sage mist in light mode, deep emerald pine in dark mode. */
-:root[data-wall="meadow"] {
-  --wall-color: #cce1ce;
-  --wall-image: var(--grain-mix), radial-gradient(76% 56% at 52% 52%, rgba(242, 250, 243, 0.62), rgba(242, 250, 243, 0) 72%), linear-gradient(165deg, #cce1ce 0%, #99bf9f 36%, #6c9a7a 68%, #cce1ce 100%);
-  --wall-size: 80px 80px, 100% 100%, 100% 100%;
-  --label: #101b14;
-  --label-shadow: 0 1px 1px rgba(255, 255, 255, 0.35);
-  --accent: #114326;
-  --new-dot: #101b14;
-  --glass-ink: #101b14;
-  --glass-muted: #354a3d;
-  --glass-tint: rgba(240, 248, 241, 0.44);
-}
-@media (prefers-color-scheme: dark) {
-  :root[data-wall="meadow"] {
-    --wall-color: #0a2016;
-    --wall-image: var(--grain-strong), radial-gradient(80% 46% at 74% 24%, rgba(110, 210, 155, 0.24), rgba(110, 210, 155, 0) 70%), linear-gradient(165deg, #0a2016 0%, #15402c 42%, #1f5a3e 68%, #0a2016 100%);
-    --wall-size: 80px 80px, 100% 100%, 100% 100%;
-    --label: #ffffff;
-    --label-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
-    --accent: #9ce0b8;
-    --new-dot: #ffffff;
-    --glass-ink: #ffffff;
-    --glass-muted: rgba(255, 255, 255, 0.78);
-    --glass-tint: rgba(8, 24, 17, 0.38);
-  }
-}
-
-/* Amethyst: soft lavender silk in light mode, midnight velvet plum in dark mode. */
-:root[data-wall="amethyst"] {
-  --wall-color: #e6dcf8;
-  --wall-image: var(--grain), radial-gradient(72% 44% at 22% 24%, rgba(255, 232, 248, 0.8), rgba(255, 232, 248, 0) 70%), linear-gradient(165deg, #e6dcf8 0%, #cab8f2 40%, #a890e0 70%, #e6dcf8 100%);
-  --wall-size: 80px 80px, 100% 100%, 100% 100%;
-  --label: #191326;
-  --label-shadow: 0 1px 1px rgba(255, 255, 255, 0.35);
-  --accent: #4c278f;
-  --new-dot: #4c278f;
-  --glass-ink: #191326;
-  --glass-muted: #453b59;
-  --glass-tint: rgba(247, 243, 255, 0.44);
-}
-@media (prefers-color-scheme: dark) {
-  :root[data-wall="amethyst"] {
-    --wall-color: #160c2b;
-    --wall-image: var(--grain), radial-gradient(80% 48% at 76% 24%, rgba(186, 132, 255, 0.28), rgba(186, 132, 255, 0) 70%), linear-gradient(168deg, #160c2b 0%, #311c63 42%, #4a2a8c 68%, #160c2b 100%);
-    --wall-size: 80px 80px, 100% 100%, 100% 100%;
-    --label: #ffffff;
-    --label-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
-    --accent: #d8beff;
-    --new-dot: #ffffff;
-    --glass-ink: #ffffff;
-    --glass-muted: rgba(255, 255, 255, 0.78);
-    --glass-tint: rgba(18, 10, 34, 0.38);
-  }
-}
-
-/* Dune: sunlit desert sand in light mode, espresso amber twilight in dark mode. */
-:root[data-wall="dune"] {
-  --wall-color: #f3e4cb;
-  --wall-image: var(--grain-ink), radial-gradient(76% 56% at 50% 52%, rgba(255, 250, 240, 0.6), rgba(255, 250, 240, 0) 72%), linear-gradient(170deg, #f3e4cb 0%, #e5c390 38%, #d2a367 70%, #f3e4cb 100%);
-  --wall-size: 80px 80px, 100% 100%, 100% 100%;
-  --label: #1f1810;
-  --label-shadow: 0 1px 1px rgba(255, 255, 255, 0.35);
-  --accent: #7a4508;
-  --new-dot: #7a4508;
-  --glass-ink: #1f1810;
-  --glass-muted: #524436;
-  --glass-tint: rgba(253, 247, 237, 0.46);
-}
-@media (prefers-color-scheme: dark) {
-  :root[data-wall="dune"] {
-    --wall-color: #21140a;
-    --wall-image: var(--grain), radial-gradient(84% 48% at 72% 20%, rgba(240, 178, 96, 0.28), rgba(240, 178, 96, 0) 70%), linear-gradient(170deg, #21140a 0%, #4d3015 40%, #6e451d 68%, #21140a 100%);
-    --wall-size: 80px 80px, 100% 100%, 100% 100%;
-    --label: #ffffff;
-    --label-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
-    --accent: #f5cc89;
-    --new-dot: #ffffff;
-    --glass-ink: #ffffff;
-    --glass-muted: rgba(255, 255, 255, 0.78);
-    --glass-tint: rgba(28, 18, 10, 0.38);
-  }
-}
-
-/* Lagoon: sea-glass aqua in light mode, deep oceanic teal in dark mode. */
-:root[data-wall="lagoon"] {
-  --wall-color: #d2eeeb;
-  --wall-image: var(--grain-mix), radial-gradient(76% 56% at 52% 52%, rgba(238, 252, 250, 0.65), rgba(238, 252, 250, 0) 72%), linear-gradient(165deg, #d2eeeb 0%, #86ccc7 38%, #54a8a5 68%, #d2eeeb 100%);
-  --wall-size: 80px 80px, 100% 100%, 100% 100%;
-  --label: #0d1c1e;
-  --label-shadow: 0 1px 1px rgba(255, 255, 255, 0.3);
-  --accent: #084246;
-  --new-dot: #0d1c1e;
-  --glass-ink: #0d1c1e;
-  --glass-muted: #334a4d;
-  --glass-tint: rgba(238, 250, 249, 0.44);
-}
-@media (prefers-color-scheme: dark) {
-  :root[data-wall="lagoon"] {
-    --wall-color: #071f24;
-    --wall-image: var(--grain-strong), radial-gradient(80% 46% at 74% 22%, rgba(102, 224, 218, 0.25), rgba(102, 224, 218, 0) 70%), linear-gradient(165deg, #071f24 0%, #0f434a 42%, #18646d 68%, #071f24 100%);
-    --wall-size: 80px 80px, 100% 100%, 100% 100%;
-    --label: #ffffff;
-    --label-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
-    --accent: #8de4df;
-    --new-dot: #ffffff;
-    --glass-ink: #ffffff;
-    --glass-muted: rgba(255, 255, 255, 0.78);
-    --glass-tint: rgba(6, 24, 28, 0.38);
-  }
-}
-
 /* Base
    ------------------------------------------------------------------ */
 html, body { overflow-x: clip; }
@@ -313,6 +157,8 @@ html {
   background-color: var(--wall-color);
   background-image: var(--wall-image);
   background-size: var(--wall-size);
+  background-position: center;
+  background-repeat: no-repeat;
   min-height: 100%;
 }
 body {
@@ -324,7 +170,8 @@ body {
   background: transparent;
   color: var(--glass-ink);
   font-family: var(--font-body);
-  text-rendering: optimizeSpeed;
+  font-optical-sizing: auto;
+  text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -384,18 +231,18 @@ body {
 .profile h1 {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 600;
-  font-size: clamp(1.65rem, 8.2vw, 2.25rem);
-  line-height: 0.98;
-  letter-spacing: -0.04em;
-  word-spacing: -0.25em;
-  text-transform: lowercase;
+  font-weight: 700;
+  font-size: clamp(1.55rem, 7vw, 2rem);
+  line-height: 1.06;
+  letter-spacing: -0.035em;
   overflow-wrap: anywhere;
 }
 .profile__time {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: 0.74rem;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
   color: var(--glass-muted);
   display: flex;
@@ -408,7 +255,9 @@ body {
   margin: 0.6rem 0 0;
   padding-top: 0.6rem;
   border-top: 1px solid var(--glass-rule);
-  font-size: 0.8rem;
+  font-size: 0.84rem;
+  letter-spacing: -0.01em;
+  color: var(--glass-muted);
 }
 
 /* Smart Stack: the latest ship, then the other Mac apps. */
@@ -459,9 +308,9 @@ body {
   border-radius: var(--radius-icon);
 }
 .stack__slide .icon { width: 3.5rem; height: 3.5rem; }
-.stack__eyebrow { margin: 0; font-family: var(--font-display); font-size: 0.68rem; font-weight: 600; color: var(--accent); }
-.stack__name { margin: 0.1rem 0 0.15rem; font-size: 1.05rem; font-weight: 700; letter-spacing: -0.02em; }
-.stack__desc { margin: 0; font-size: 0.85rem; line-height: 1.4; color: var(--glass-muted); text-wrap: pretty; }
+.stack__eyebrow { margin: 0; font-family: var(--font-body); font-size: 0.72rem; font-weight: 600; letter-spacing: -0.01em; color: var(--accent); }
+.stack__name { margin: 0.12rem 0 0.15rem; font-family: var(--font-display); font-size: 1.04rem; font-weight: 700; letter-spacing: -0.025em; }
+.stack__desc { margin: 0; font-size: 0.84rem; line-height: 1.38; letter-spacing: -0.01em; color: var(--glass-muted); text-wrap: pretty; }
 .stack__dots {
   position: absolute;
   z-index: 2;
@@ -510,10 +359,10 @@ body {
 }
 .app__label {
   max-width: 100%;
-  font-size: 0.75rem;
-  font-weight: 600;
+  font-size: 0.74rem;
+  font-weight: 500;
   line-height: 1.2;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.01em;
   text-shadow: var(--label-shadow);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -528,6 +377,209 @@ body {
   vertical-align: 0.1em;
   background: var(--new-dot);
 }
+
+/* Lock Screen + Swipe to Unlock
+   Hidden when JS is off or once unlocked. On mobile it fills the viewport; on desktop it sits inside the phone screen.
+   ------------------------------------------------------------------ */
+.lock { display: none; }
+:root.is-locked, :root.is-locked body { overflow: hidden; }
+:root.is-locked .lock {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(env(safe-area-inset-top) + 3.5rem) 1.25rem max(0.85rem, env(safe-area-inset-bottom));
+  background-color: var(--wall-color);
+  background-image: var(--wall-image);
+  background-size: var(--wall-size);
+  background-position: center;
+  background-repeat: no-repeat;
+  color: var(--label);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  will-change: transform, opacity;
+}
+.lock.is-dragging {
+  border-radius: 0 0 2.25rem 2.25rem;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+.lock.is-dragging .lock__notif {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 60%), var(--glass-solid);
+}
+.lock__top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.lock__icon {
+  display: grid;
+  place-items: center;
+  margin-bottom: 0.45rem;
+  opacity: 0.88;
+}
+.lock__shackle {
+  transform-origin: 11.5px 9px;
+  transition: transform 240ms var(--ease-out);
+}
+.lock.is-opening .lock__shackle {
+  transform: translateY(-1.5px) rotate(16deg);
+}
+.lock__date {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+  color: rgba(255, 255, 255, 0.92);
+}
+.lock__time {
+  margin: 0.12rem 0 0;
+  font-family: var(--font-clock);
+  font-size: clamp(5rem, 21vw, 5.9rem);
+  font-weight: 600;
+  line-height: 0.94;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.94);
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+}
+.lock__stack {
+  width: 100%;
+  max-width: 24rem;
+  margin-top: auto;
+  margin-bottom: 1.4rem;
+  display: flex;
+  flex-direction: column;
+}
+.lock__slot {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transform: translateY(-10px) scale(0.95);
+  margin-bottom: 0;
+  pointer-events: none;
+  transition:
+    grid-template-rows 360ms var(--ease-out),
+    opacity 240ms var(--ease-out),
+    transform 440ms var(--spring-bouncy),
+    margin-bottom 360ms var(--ease-out);
+}
+.lock__slot.is-shown {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transform: none;
+  margin-bottom: 0.62rem;
+  pointer-events: auto;
+}
+.lock__slot.is-shown:last-child { margin-bottom: 0; }
+.lock__slot-inner {
+  min-height: 0;
+  overflow: hidden;
+  padding: 0 0.75rem;
+  margin: 0 -0.75rem;
+}
+.lock__slot.is-settled .lock__slot-inner { overflow: visible; }
+.lock__notif {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.78rem 0.9rem;
+  border-radius: 1.45rem;
+  color: var(--glass-ink);
+}
+.lock__notif .icon { width: 2.35rem; height: 2.35rem; }
+.lock__contact {
+  position: relative;
+  display: block;
+  width: 2.35rem;
+  height: 2.35rem;
+  flex-shrink: 0;
+}
+.lock__avatar {
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: var(--icon-shadow);
+}
+.lock__app-badge {
+  position: absolute;
+  right: -0.15rem;
+  bottom: -0.15rem;
+  width: 1.05rem;
+  height: 1.05rem;
+  border-radius: 0.32rem;
+  background: linear-gradient(180deg, #65f07d, #1ec441);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.32), inset 0 0.5px 0 rgba(255, 255, 255, 0.45);
+}
+.lock__notif-body { min-width: 0; }
+.lock__notif-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.lock__notif-title {
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.lock__notif-meta {
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: var(--glass-muted);
+  opacity: 0.82;
+  flex-shrink: 0;
+}
+.lock__notif-text {
+  margin: 0.14rem 0 0;
+  font-size: 0.82rem;
+  line-height: 1.34;
+  letter-spacing: -0.01em;
+  color: var(--glass-muted);
+  text-wrap: pretty;
+}
+.lock__unlock {
+  border: 0;
+  background: none;
+  color: var(--label);
+  cursor: pointer;
+  padding: 0.6rem 1.5rem 0.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  -webkit-tap-highlight-color: transparent;
+}
+.lock__hint {
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-shadow: var(--label-shadow);
+  opacity: 0.82;
+}
+.lock__bar {
+  width: 8.4rem;
+  height: 0.32rem;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.85;
+  transition: transform 220ms var(--spring-bouncy), opacity 180ms var(--ease-out);
+}
+.lock__unlock:hover .lock__bar { transform: scaleX(1.06); opacity: 1; }
+.lock__unlock:active .lock__bar { transform: scaleX(0.94); }
 
 /* Dock
    ------------------------------------------------------------------ */
@@ -592,10 +644,10 @@ dialog.sheet::backdrop { background: var(--scrim); }
 .sheet__grabber { width: 2.25rem; height: 0.3rem; border-radius: 1rem; background: var(--glass-rule); margin: 0 auto 0.9rem; }
 .sheet__head { display: flex; gap: 0.9rem; align-items: center; padding-right: 2.5rem; }
 .sheet__head .icon { width: 4.25rem; height: 4.25rem; }
-.sheet__head h2 { margin: 0; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
+.sheet__head h2 { margin: 0; font-family: var(--font-display); font-size: 1.28rem; font-weight: 700; letter-spacing: -0.025em; }
 .sheet__head h2:focus { outline: none; }
-.sheet__plat { margin: 0.15rem 0 0; font-family: var(--font-display); font-size: 0.72rem; color: var(--glass-muted); }
-.sheet__desc { margin: 0.9rem 0 1rem; font-size: 0.95rem; line-height: 1.45; color: var(--glass-muted); text-wrap: pretty; }
+.sheet__plat { margin: 0.15rem 0 0; font-family: var(--font-body); font-size: 0.78rem; font-weight: 500; letter-spacing: -0.01em; color: var(--glass-muted); }
+.sheet__desc { margin: 0.9rem 0 1rem; font-size: 0.94rem; line-height: 1.45; letter-spacing: -0.01em; color: var(--glass-muted); text-wrap: pretty; }
 .sheet__primary {
   display: flex;
   justify-content: center;
@@ -606,7 +658,8 @@ dialog.sheet::backdrop { background: var(--scrim); }
   border-radius: 999px;
   background: var(--hl);
   color: var(--on-hl);
-  font: 700 1rem var(--font-body);
+  font: 600 0.96rem var(--font-body);
+  letter-spacing: -0.015em;
   text-decoration: none;
   cursor: pointer;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 4px 14px rgba(0, 0, 0, 0.18);
@@ -703,7 +756,7 @@ dialog.sheet::backdrop { background: var(--scrim); }
 /* Unlock: the icons and the widget contents zoom in from the edges, like an iOS unlock.
    The glass panels stay still: moving a blurred panel re-blurs it every frame and drops frames. */
 @media (prefers-reduced-motion: no-preference) {
-  :is(.profile > *, .stack__slides, .apps li, .dock a) {
+  :root:not(.is-locked) :is(.profile > *, .stack__slides, .apps li, .dock a) {
     animation: unlock-in 300ms var(--spring) backwards;
     animation-delay: calc(var(--i, 0) * 14ms);
   }
@@ -760,12 +813,8 @@ dialog.sheet::backdrop { background: var(--scrim); }
   opacity: 0;
   transition: opacity 420ms var(--ease-out);
 }
-.is-lit > .glass__light i { opacity: 0.7; will-change: transform; }
-.is-pressed > .glass__light i { opacity: 1; transition-duration: 120ms; }
-@media (prefers-color-scheme: dark) {
-  .is-lit > .glass__light i { opacity: 0.22; }
-  .is-pressed > .glass__light i { opacity: 0.4; }
-}
+.is-lit > .glass__light i { opacity: 0.22; will-change: transform; }
+.is-pressed > .glass__light i { opacity: 0.4; transition-duration: 120ms; }
 
 /* Smart Stack scroll-driven depth animation */
 @supports (animation-timeline: view()) {
@@ -857,33 +906,11 @@ dialog.sheet.glass.is-moving {
   }
 }
 
-/* Per-wallpaper iPhone hardware finishes (Paper keeps the Natural Titanium default above). */
-/* Ember: Cosmic Orange */
-:root.framed[data-wall="ember"] { --metal-hi: #ef9c6d; --metal: #b55427; --metal-lo: #4d200c; }
-/* Glacier: Blue Titanium */
-:root.framed:not([data-wall]),
-:root.framed[data-wall="glacier"] { --metal-hi: #a4b9cc; --metal: #4f677d; --metal-lo: #1f2c38; }
-/* Dusk: Deep Blue */
-:root.framed[data-wall="dusk"] { --metal-hi: #9aaae2; --metal: #46579c; --metal-lo: #1b234a; }
-/* Meadow: Alpine Green */
-:root.framed[data-wall="meadow"] { --metal-hi: #a3c2aa; --metal: #4c6e55; --metal-lo: #1d2e22; }
-/* Amethyst: Deep Purple */
-:root.framed[data-wall="amethyst"] { --metal-hi: #bfa9db; --metal: #68508c; --metal-lo: #291e3d; }
-/* Dune: Desert Titanium */
-:root.framed[data-wall="dune"] { --metal-hi: #dcc4a2; --metal: #8e7454; --metal-lo: #3b2e1f; }
-/* Lagoon: Teal */
-:root.framed[data-wall="lagoon"] { --metal-hi: #93cbc7; --metal: #3b7876; --metal-lo: #173434; }
-
-@media (prefers-color-scheme: dark) {
-  :root.framed[data-wall="ember"] { --metal-hi: #de8a5b; --metal: #9e4720; --metal-lo: #451c0a; }
-  :root.framed:not([data-wall]),
-  :root.framed[data-wall="glacier"] { --metal-hi: #8fa6bc; --metal: #465d73; --metal-lo: #1d2936; }
-  :root.framed[data-wall="dusk"] { --metal-hi: #8a9bd6; --metal: #3e4e8f; --metal-lo: #1a2145; }
-  :root.framed[data-wall="meadow"] { --metal-hi: #8eae96; --metal: #43634c; --metal-lo: #1c2c21; }
-  :root.framed[data-wall="amethyst"] { --metal-hi: #ad96cc; --metal: #5c467f; --metal-lo: #271d3a; }
-  :root.framed[data-wall="dune"] { --metal-hi: #cab18e; --metal: #7e6648; --metal-lo: #362a1c; }
-  :root.framed[data-wall="lagoon"] { --metal-hi: #82bbb7; --metal: #346d6b; --metal-lo: #163232; }
-}
+/* Per-wallpaper iPhone hardware finishes. */
+:root.framed[data-wall="eclipse"]   { --metal-hi: #cf9c84; --metal: #6a524a; --metal-lo: #241b1a; }
+:root.framed[data-wall="starlight"] { --metal-hi: #9aa7b8; --metal: #434b57; --metal-lo: #171a21; }
+:root.framed[data-wall="horizon"]   { --metal-hi: #9ca5d8; --metal: #484f86; --metal-lo: #1b1d3b; }
+:root.framed[data-wall="nebula"]    { --metal-hi: #b5a3dc; --metal: #5a4b85; --metal-lo: #211a3b; }
 :root.framed {
   background-color: var(--stage-color);
   background-image: var(--stage-image);
@@ -980,10 +1007,26 @@ dialog.sheet.glass.is-moving {
   background-color: var(--wall-color);
   background-image: var(--wall-image);
   background-size: var(--wall-size);
+  background-position: center;
+  background-repeat: no-repeat;
 }
 .framed .screen::-webkit-scrollbar { display: none; }
-.framed .profile h1 { font-size: 2.18rem; }
+.framed .profile h1 { font-size: 1.9rem; }
 .framed .dock-wrap { padding-bottom: 1.5rem; }
+:root.framed.is-locked .screen { overflow: hidden; }
+:root.framed.is-locked .lock {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  padding: 5.5rem 1rem 0.9rem;
+  border-radius: inherit;
+}
+:root.framed .lock__time { font-size: 5.3rem; }
+:root.framed .lock__stack { margin-bottom: 1.15rem; }
+.framed .status__time { transition: opacity 200ms var(--ease-out); }
+:root.framed.is-locked .status__time { opacity: 0; }
+.framed .status__island { transition: transform 280ms var(--spring-bouncy); }
+.framed .status__island.is-unlocked { transform: scaleX(1.12); }
 :root.framed .site-footer {
   position: fixed;
   right: 1rem;
@@ -1010,9 +1053,9 @@ dialog.sheet.glass.is-moving {
   margin: 0 -1rem 0.35rem;
   padding: 0 2rem 0 2.4rem;
   color: var(--label);
-  font: 600 1.05rem/1 var(--font-body);
+  font: 600 0.96rem/1 var(--font-body);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
 }
 .framed .status__island {
   position: relative;
@@ -1084,11 +1127,10 @@ dialog.sheet.glass.is-moving {
   padding-bottom: 1rem;
   border-bottom: 1px solid var(--glass-rule);
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 700;
   font-size: clamp(1.75rem, 7.5vw, 2.25rem);
-  line-height: 1;
-  letter-spacing: -0.04em;
-  word-spacing: -0.2em;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
 }
 .container-left section + section { margin-top: 1.75rem; }
 .container-left h2 {
