@@ -5,7 +5,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const USER = 'weskcode';
-const WEEKS = 20;
+const MAX_WEEKS = 20;
+const MIN_ACTIVE_WEEK = 20;
 const INDEX_PATH = resolve(process.cwd(), 'index.html');
 
 const QUERY = `query($login: String!) {
@@ -59,12 +60,18 @@ async function fetchCalendar() {
 }
 
 function buildHeatmapMarkup(cal) {
-  const weeks = cal.weeks.slice(-WEEKS);
+  let weeks = cal.weeks.slice(-MAX_WEEKS);
+  // Trim leading quiet weeks so the heatmap begins right where heavy activity starts.
+  const firstActive = weeks.findIndex(
+    (w) => w.contributionDays.reduce((sum, d) => sum + d.contributionCount, 0) >= MIN_ACTIVE_WEEK
+  );
+  if (firstActive > 0) weeks = weeks.slice(firstActive);
+  const cols = weeks.length;
   const total = cal.totalContributions.toLocaleString('en-US');
   const cell = 12;
   const gap = 3.5;
   const step = cell + gap;
-  const w = (WEEKS * cell + (WEEKS - 1) * gap).toFixed(1).replace(/\.0$/, '');
+  const w = (cols * cell + (cols - 1) * gap).toFixed(1).replace(/\.0$/, '');
   const h = (7 * cell + 6 * gap).toFixed(1).replace(/\.0$/, '');
 
   const rects = [];
@@ -102,7 +109,7 @@ if (si === -1 || ei === -1 || ei < si) {
 const updated = `${html.slice(0, si + start.length)}\n    ${buildHeatmapMarkup(cal)}\n    ${html.slice(ei)}`;
 if (updated !== html) {
   writeFileSync(INDEX_PATH, updated);
-  console.log(`Updated heatmap: ${cal.totalContributions} total contributions across last ${WEEKS} weeks.`);
+  console.log(`Updated heatmap: ${cal.totalContributions} total contributions across active window.`);
 } else {
   console.log('Heatmap already up to date.');
 }
