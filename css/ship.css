@@ -199,6 +199,23 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+/* Home screen stays pinned to the viewport like iOS SpringBoard: no vertical, horizontal, or diagonal page scroll. */
+html.home-page,
+html.home-page body {
+  height: var(--app-h, 100dvh);
+  min-height: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+html.home-page body {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
@@ -208,9 +225,16 @@ body {
   max-width: 26rem;
   margin: 0 auto;
   min-height: 0;
-  padding: calc(env(safe-area-inset-top) + 1rem) 1rem 0;
+  padding: calc(env(safe-area-inset-top) + clamp(0.6rem, 1.8dvh, 1rem)) 1rem 0;
   display: flex;
   flex-direction: column;
+}
+.profile { flex-shrink: 0; }
+.screen main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
 }
 
 /* Liquid Glass
@@ -285,13 +309,15 @@ body {
 }
 
 /* Smart Stack: the latest ship, then the other Mac apps. */
-.stack { margin-top: 0.85rem; }
+.stack { margin-top: clamp(0.55rem, 1.4dvh, 0.85rem); }
 .stack__slides {
   display: block;
   height: var(--stack-h, auto);
+  overflow-x: hidden;
   overflow-y: auto;
-  overscroll-behavior-y: auto;
+  overscroll-behavior: contain;
   scroll-snap-type: y mandatory;
+  touch-action: pan-y;
   scrollbar-width: none;
   border-radius: inherit;
   transition: transform 460ms var(--spring-bouncy);
@@ -365,11 +391,11 @@ body {
    ------------------------------------------------------------------ */
 .apps {
   list-style: none;
-  margin: 1.6rem 0 0;
+  margin: clamp(0.85rem, 2.4dvh, 1.6rem) 0 0;
   padding: 0 0.25rem;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1.35rem 0.4rem;
+  gap: clamp(0.7rem, 1.9dvh, 1.35rem) 0.4rem;
 }
 .app {
   display: flex;
@@ -410,11 +436,12 @@ body {
 :root.is-locked .lock {
   position: fixed;
   inset: 0;
+  height: var(--app-h, 100dvh);
   z-index: 20;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: calc(env(safe-area-inset-top) + 3.5rem) 1.25rem max(0.85rem, env(safe-area-inset-bottom));
+  padding: calc(env(safe-area-inset-top) + clamp(1.75rem, 5.5dvh, 3.5rem)) 1.25rem max(0.75rem, env(safe-area-inset-bottom));
   background-color: var(--wall-color);
   background-image: var(--lock-image, var(--wall-image));
   background-size: var(--lock-size, var(--wall-size));
@@ -424,9 +451,9 @@ body {
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
-  will-change: transform, opacity;
 }
 .lock.is-dragging {
+  will-change: transform, opacity;
   border-radius: 0 0 2.25rem 2.25rem;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
 }
@@ -608,10 +635,9 @@ body {
 /* Dock
    ------------------------------------------------------------------ */
 .dock-wrap {
-  position: sticky;
-  bottom: 0;
+  flex-shrink: 0;
   margin-top: auto;
-  padding: 1.5rem 0 0.35rem;
+  padding: clamp(0.5rem, 1.5dvh, 1.25rem) 0 0.25rem;
   pointer-events: none; /* the clear band above the dock must not catch taps meant for the apps under it */
 }
 .dock {
@@ -753,9 +779,28 @@ dialog.sheet::backdrop { background: var(--scrim); }
   .dock { gap: 0.4rem; padding: 0.6rem; }
 }
 
-/* On short screens the dock scrolls with the page, so it never covers the apps. */
-@media (max-height: 40rem) {
-  .dock-wrap { position: static; }
+/* Compact mobile & in-app browser viewports (Instagram/X/TikTok toolbars) keep the entire home screen on one locked page. */
+@media (max-height: 46rem) and (max-width: 39.99rem) {
+  :root.home-page { --icon: clamp(2.95rem, 7.6dvh, 3.6rem); }
+  .profile { padding: 0.72rem 0.9rem; gap: 0.12rem 0.75rem; }
+  .profile__avatar { width: 3.45rem; height: 3.45rem; }
+  .profile h1 { font-size: clamp(1.35rem, 6vw, 1.68rem); }
+  .profile__tag { margin-top: 0.42rem; padding-top: 0.42rem; font-size: 0.78rem; }
+  .stack__slide { padding: 0.65rem 2rem 0.65rem 0.8rem; gap: 0.7rem; }
+  .stack__slide .icon { width: 2.9rem; height: 2.9rem; }
+  .stack__name { font-size: 0.95rem; }
+  .stack__desc { font-size: 0.78rem; line-height: 1.3; }
+  .app { gap: 0.25rem; }
+  .app__label { font-size: 0.69rem; }
+  .dock { padding: 0.52rem; border-radius: 1.7rem; }
+  .site-footer { margin: 0.1rem auto max(0.4rem, env(safe-area-inset-bottom)); }
+  .lock__time { font-size: clamp(4.2rem, 16vw, 5rem); }
+  .lock__stack { margin-bottom: 0.9rem; }
+  .lock__notif { padding: 0.68rem 0.82rem; }
+}
+/* Very short viewports (e.g. phone in landscape or tight in-app WebView) allow vertical scrolling inside .screen so nothing clips. */
+@media (max-height: 34rem) {
+  :root.home-page:not(.framed) .screen { overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1024,9 +1069,8 @@ dialog.sheet.glass.is-moving {
     0 0 0 15px var(--metal),
     0 0 0 16px var(--metal-hi),
     0 0 0 18px var(--metal-lo);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: none;
+  overflow: hidden;
+  overscroll-behavior: none;
   /* A scroll container's own background stays put while its content scrolls. */
   background-color: var(--wall-color);
   background-image: var(--wall-image);
@@ -1039,6 +1083,7 @@ dialog.sheet.glass.is-moving {
 :root.framed.is-locked .lock {
   position: absolute;
   inset: 0;
+  height: 100%;
   z-index: 4;
   padding: 5.5rem 1rem 0.9rem;
   border-radius: inherit;

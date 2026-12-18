@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="home-page">
 
 <head>
 <meta charset="utf-8">
@@ -51,6 +51,8 @@
         bars[0].content = colors[0];
         bars[1].content = colors[1];
       }
+      var vh = (window.visualViewport && window.visualViewport.height) || innerHeight;
+      root.style.setProperty('--app-h', Math.round(vh) + 'px');
       if (!framed) return;
       var z = Math.min(1, (innerHeight - 72) / 886, (innerWidth - 72) / 430);
       root.style.setProperty('--z', z);
@@ -59,9 +61,11 @@
     };
     fit();
     var rf = 0;
-    addEventListener('resize', function () {
+    var scheduleFit = function () {
       if (!rf) rf = requestAnimationFrame(function () { rf = 0; fit(); });
-    });
+    };
+    addEventListener('resize', scheduleFit);
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', scheduleFit);
   })();
 </script>
 
@@ -848,6 +852,11 @@
 
     const rubberDown = (d) => Math.min(28, Math.sqrt(d) * 3);
 
+    // Block in-app WebView (Instagram/X/TikTok) from hijacking vertical swipe gestures on the lock screen.
+    lockEl.addEventListener('touchmove', (e) => {
+      if (!unlocked) e.preventDefault();
+    }, { passive: false });
+
     lockEl.addEventListener('pointerdown', (e) => {
       if (unlocked || !e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
       pid = e.pointerId;
@@ -879,11 +888,14 @@
       const wasDragging = dragging;
       pid = null;
       dragging = false;
-      if (!wasDragging) return;
+      if (!wasDragging) {
+        if (e.type !== 'pointercancel') unlock(1.6);
+        return;
+      }
       const first = samples[0], last = samples[samples.length - 1];
       const dt = Math.max(1, last.t - first.t);
       const vUp = (e.timeStamp - last.t > 90) ? 0 : (first.y - last.y) / dt;
-      if (e.type !== 'pointercancel' && (-dy > lockH * 0.2 || vUp > 0.42)) {
+      if (e.type !== 'pointercancel' && (-dy > lockH * 0.18 || vUp > 0.38)) {
         unlock(vUp);
       } else {
         const fromT = lockEl.style.transform || 'none';
@@ -918,6 +930,16 @@
       }
     });
   }
+
+  // Prevent stray page rubber-band bounce in iOS Safari and in-app WebViews (Instagram/X/TikTok),
+  // while keeping Smart Stack swiping, scrollable sheets, and ultra-short landscape scrolling intact.
+  document.addEventListener('touchmove', (e) => {
+    if (document.documentElement.classList.contains('is-locked')) return;
+    if (e.target.closest('.stack__slides, dialog.sheet')) return;
+    const scr = document.querySelector('.screen');
+    if (scr && getComputedStyle(scr).overflowY === 'auto' && scr.scrollHeight > scr.clientHeight + 1) return;
+    e.preventDefault();
+  }, { passive: false });
 
   // Specular light on the interactive glass: it follows the pointer and blooms under a press.
   // It tracks the input directly, so it stays on with reduced motion. CSS hides it with reduced transparency.
