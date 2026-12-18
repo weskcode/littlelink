@@ -41,7 +41,7 @@
       var padX = isDesk ? 72 : 24;
       var padY = isDesk ? 72 : 46;
       var shift = isDesk ? 0 : 9;
-      var z = Math.min(1, (vh - padY) / 888, (vw - padX) / 435);
+      var z = Math.max(0.25, Math.min(1, (vh - padY) / 888, (vw - padX) / 435));
       root.style.setProperty('--app-h', vh + 'px');
       root.style.setProperty('--phone-shift', shift + 'px');
       root.style.setProperty('--z', z);
@@ -66,7 +66,7 @@
 <meta property="og:image" content="https://weskcode.github.io/littlelink/images/avatar@2x.png">
 <meta name="twitter:card" content="summary">
 
-<link rel="stylesheet" href="css/ship.css">
+<link rel="stylesheet" href="css/ship.css?v=2">
 </head>
 <body>
 <div class="device">
@@ -293,11 +293,10 @@
 (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Live NYC time: aligned to minute boundaries and paused in hidden tabs.
+  // Live NYC time in profile widget, and local device time on the iPhone Lock Screen & status bar.
   const clock = document.getElementById('nyc-clock');
   const fmt = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' });
-  const dateFmt = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'long', month: 'long', day: 'numeric' });
-  const lockTimeFmt = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit', hour12: true });
+  const dateFmt = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
   const statusTime = document.getElementById('status-time');
   const lockDate = document.getElementById('lock-date');
   const lockTime = document.getElementById('lock-time');
@@ -310,10 +309,11 @@
     const min = now.getHours() * 60 + now.getMinutes();
     if (min !== lastMin) {
       lastMin = min;
+      const localHM = (now.getHours() % 12 || 12) + ':' + String(now.getMinutes()).padStart(2, '0');
       clock.textContent = 'NYC · ' + fmt.format(now);
-      statusTime.textContent = (now.getHours() % 12 || 12) + ':' + String(now.getMinutes()).padStart(2, '0');
+      statusTime.textContent = localHM;
       if (lockDate) lockDate.textContent = dateFmt.format(now);
-      if (lockTime) lockTime.textContent = lockTimeFmt.format(now).replace(/\s?[AP]M$/i, '');
+      if (lockTime) lockTime.textContent = localHM;
     }
     if (!document.hidden) {
       const ms = 60000 - (now.getSeconds() * 1000 + now.getMilliseconds()) + 50;
@@ -327,7 +327,7 @@
   });
 
   const motionOK = () => !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const narrow = matchMedia('(max-width: 39.99rem)');
+  const touchSheet = matchMedia('(pointer: coarse), (max-width: 39.99rem)');
   // Read --spring lazily on first sheet animation to avoid forcing style computation at page load.
   let springCache = null;
   const getSpring = () => {
@@ -533,7 +533,7 @@
       const body = sheet.querySelector('.sheet__body');
       sheet.addEventListener('pointerdown', (e) => {
         run.dragged = false;
-        if (!narrow.matches || !e.isPrimary || e.button !== 0 || run.closing) return;
+        if (!touchSheet.matches || !e.isPrimary || e.button !== 0 || run.closing) return;
         // A sheet taller than the screen scrolls; then only its grabber and header start a drag.
         const scrolls = body.scrollHeight > body.clientHeight + 1;
         body.classList.toggle('is-scrollable', scrolls);

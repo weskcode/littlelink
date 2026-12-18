@@ -475,6 +475,7 @@ body {
 .lock__slot {
   display: grid;
   grid-template-rows: 0fr;
+  contain: layout style;
   opacity: 0;
   transform: translateY(-10px) scale(0.95);
   margin-bottom: 0;
@@ -618,8 +619,7 @@ body {
 /* Dock
    ------------------------------------------------------------------ */
 .dock-wrap {
-  position: sticky;
-  bottom: 0;
+  position: relative;
   margin-top: auto;
   padding: 1.5rem 0 0.35rem;
   pointer-events: none; /* the clear band above the dock must not catch taps meant for the apps under it */
@@ -753,17 +753,17 @@ dialog.sheet::backdrop { background: var(--scrim); }
   :where(:root:not(.framed)) .sheet__grabber { visibility: hidden; height: 0.4rem; margin-bottom: 0.5rem; }
 }
 @media (max-width: 22rem) {
-  .screen { padding-left: 0.75rem; padding-right: 0.75rem; }
-  .apps { padding: 0; gap: 1.2rem 0.3rem; }
-  .app__label { font-size: 0.6875rem; }
-  .app__new { margin-right: 0.15rem; }
-  .profile__avatar { width: 3.5rem; height: 3.5rem; }
-  .dock { gap: 0.4rem; padding: 0.6rem; }
+  :where(:root:not(.framed)) .screen { padding-left: 0.75rem; padding-right: 0.75rem; }
+  :where(:root:not(.framed)) .apps { padding: 0; gap: 1.2rem 0.3rem; }
+  :where(:root:not(.framed)) .app__label { font-size: 0.6875rem; }
+  :where(:root:not(.framed)) .app__new { margin-right: 0.15rem; }
+  :where(:root:not(.framed)) .profile__avatar { width: 3.5rem; height: 3.5rem; }
+  :where(:root:not(.framed)) .dock { gap: 0.4rem; padding: 0.6rem; }
 }
 
 /* On short screens the dock scrolls with the page, so it never covers the apps. */
 @media (max-height: 40rem) {
-  .dock-wrap { position: static; }
+  :where(:root:not(.framed)) .dock-wrap { position: static; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -877,8 +877,8 @@ dialog.sheet.glass.is-moving {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 60%), linear-gradient(var(--glass-solid), var(--glass-solid)), var(--glass-solid);
 }
 
-/* Sheet drag: on phones, the whole sheet follows a finger down. Pinch zoom still works. */
-@media (max-width: 39.99rem) {
+/* Sheet drag: on phones and touch devices, the whole sheet follows a finger down. Pinch zoom still works. */
+@media (pointer: coarse), (max-width: 39.99rem) {
   dialog.sheet, .sheet__body { touch-action: pinch-zoom; }
   /* A sheet taller than the screen keeps its own scrolling. */
   .sheet__body.is-scrollable { touch-action: pan-y pinch-zoom; }
@@ -1113,6 +1113,15 @@ dialog.sheet.glass.is-moving {
   transform-origin: 50% 100%;
 }
 
+/* Touch devices never tilt toward a pointer: drop 3D perspective & transform transition so resizes/rotations are instant and text rasterizes sharper. */
+@media (hover: none), (pointer: coarse) {
+  .framed .device {
+    transform: scale(var(--z, 1));
+    transition: none;
+  }
+  .framed .device::before,
+  .framed .device__glare::before { transition: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   .framed .device, .framed .device::before, .framed .device__glare::before { transition: none; }
 }
