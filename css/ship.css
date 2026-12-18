@@ -873,10 +873,10 @@ dialog.sheet.glass.is-moving {
   .glass__light { display: none; }
 }
 
-/* Desktop phone
-   On large screens the home page script adds .framed to <html>. The home
-   screen then sits inside a 393 x 852 phone that scales to fit the window
-   and turns toward the pointer. Elsewhere the phone parts are hidden.
+/* 3D phone frame
+   The home page script adds .framed to <html> so both mobile and desktop
+   show the home screen inside a 393 x 852 phone scaled to fit the viewport.
+   On desktop, the phone also turns toward the pointer.
    ------------------------------------------------------------------ */
 .device { display: contents; }
 .device__btn, .device__glare, .status { display: none; }
@@ -884,22 +884,12 @@ dialog.sheet.glass.is-moving {
 :root.framed {
   --tx: 0;
   --ty: 0;
-  --stage-color: #d6dbe3;
-  --stage-image: radial-gradient(70% 60% at 50% 45%, #ebedf2 0%, #d2d7e0 100%);
-  --stage-ink: #272c34;
-  --metal-hi: #c4c1ba;
-  --metal: #6e6c67;
-  --metal-lo: #2c2b29;
-}
-@media (prefers-color-scheme: dark) {
-  :root.framed {
-    --stage-color: #0b0c10;
-    --stage-image: radial-gradient(65% 55% at 50% 45%, #1d1f26 0%, #090a0d 100%);
-    --stage-ink: #e2e6ec;
-    --metal-hi: #a9a7a1;
-    --metal: #5c5a56;
-    --metal-lo: #2b2a28;
-  }
+  --stage-color: #0b0c10;
+  --stage-image: radial-gradient(65% 55% at 50% 45%, #1d1f26 0%, #090a0d 100%);
+  --stage-ink: #e2e6ec;
+  --metal-hi: #a9a7a1;
+  --metal: #5c5a56;
+  --metal-lo: #2b2a28;
 }
 
 /* Per-wallpaper iPhone hardware finishes. */
@@ -911,10 +901,12 @@ dialog.sheet.glass.is-moving {
   background-color: var(--stage-color);
   background-image: var(--stage-image);
   background-size: 100% 100%;
+  overscroll-behavior: none;
 }
 .framed body {
-  height: 100dvh;
+  height: var(--app-h, 100dvh);
   overflow: hidden;
+  overscroll-behavior: none;
   display: grid;
   place-items: center;
   background: transparent;
@@ -925,13 +917,13 @@ dialog.sheet.glass.is-moving {
   /* Fixed and centered, so the phone stays in the middle of any window height. */
   position: fixed;
   left: 50%;
-  top: 50%;
+  top: calc(var(--app-h, 100dvh) / 2 - var(--phone-shift, 0px));
   translate: -50% -50%;
   width: 417px;
   height: 876px;
   padding: 12px;
   border-radius: 68px;
-  box-shadow: 0 60px 90px -30px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 50px 84px -26px rgba(0, 0, 0, 0.72);
   transform: perspective(2000px) scale(var(--z, 1)) rotateY(calc(var(--tx) * 14deg)) rotateX(calc(var(--ty) * -8deg));
   transition: transform 700ms var(--ease-out);
 }
@@ -997,7 +989,7 @@ dialog.sheet.glass.is-moving {
     0 0 0 16px var(--metal-hi),
     0 0 0 18px var(--metal-lo);
   overflow-y: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior: none;
   scrollbar-width: none;
   /* A scroll container's own background stays put while its content scrolls. */
   background-color: var(--wall-color);
@@ -1035,6 +1027,16 @@ dialog.sheet.glass.is-moving {
 }
 :root.framed .site-footer:hover,
 :root.framed .site-footer:focus-within { opacity: 1; }
+@media (max-width: 63.99rem) {
+  :root.framed .site-footer {
+    left: 50%;
+    right: auto;
+    bottom: max(0.35rem, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    font-size: 0.6875rem;
+    opacity: 0.55;
+  }
+}
 
 /* Status bar with the Dynamic Island. Content scrolls under it, as on iOS. */
 .framed .status {

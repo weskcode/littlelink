@@ -8,27 +8,20 @@
 <title>Wes Keetch</title>
 <link rel="icon" type="image/png" href="images/favicon.png">
 
-<meta name="description" content="Wes Keetch — developer in NYC building focused apps: AI Quest, CheatSheet, NeuroNook, SunHat, RHOIDS, Nudge, TweetStreak, Words of Winter, QuoteReaper, and Unstuck.">
+<meta name="description" content="Wes Keetch, developer in NYC building focused apps: AI Quest, CheatSheet, NeuroNook, SunHat, RHOIDS, Nudge, TweetStreak, Words of Winter, QuoteReaper, and Unstuck.">
 <link rel="canonical" href="https://weskcode.github.io/littlelink/">
 <meta name="author" content="Wes Keetch">
 
-<meta name="theme-color" content="#161426" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#161426" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0b0c10" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c10" media="(prefers-color-scheme: dark)">
 <script>
-  // Pick a random wallpaper on each load. The browser bar color matches the edges of the wallpaper.
+  // Pick a random wallpaper on each load and scale the 3D phone frame to fit the viewport.
   (function () {
-    var walls = {
-      eclipse:   ['#161426', '#161426'],
-      starlight: ['#0c1d33', '#0c1d33'],
-      horizon:   ['#131747', '#131747'],
-      nebula:    ['#160e36', '#160e36']
-    };
-    var keys = Object.keys(walls);
+    var keys = ['eclipse', 'starlight', 'horizon', 'nebula'];
     var wall = keys[Math.floor(Math.random() * keys.length)];
-    var bars = document.querySelectorAll('meta[name="theme-color"]');
-    var stageBars = ['#d6dbe3', '#0b0c10'];
     var root = document.documentElement;
     root.dataset.wall = wall;
+    root.classList.add('framed');
     var preload = document.createElement('link');
     preload.rel = 'preload';
     preload.as = 'image';
@@ -39,29 +32,30 @@
       root.classList.add('is-locked');
     }
 
-    // Large screens show the home screen inside a phone. The phone scales to fit the window.
-    var big = matchMedia('(min-width: 64rem) and (min-height: 44rem) and (hover: hover) and (pointer: fine)');
-    var lastFramed = null;
+    var desktop = matchMedia('(min-width: 64rem) and (min-height: 44rem)');
     var fit = function () {
-      var framed = big.matches;
-      if (framed !== lastFramed) {
-        lastFramed = framed;
-        root.classList.toggle('framed', framed);
-        var colors = framed ? stageBars : walls[wall];
-        bars[0].content = colors[0];
-        bars[1].content = colors[1];
-      }
-      if (!framed) return;
-      var z = Math.min(1, (innerHeight - 72) / 886, (innerWidth - 72) / 430);
+      var vv = window.visualViewport;
+      var vw = (vv && vv.width) || innerWidth;
+      var vh = (vv && vv.height) || innerHeight;
+      var isDesk = desktop.matches;
+      var padX = isDesk ? 72 : 24;
+      var padY = isDesk ? 72 : 46;
+      var shift = isDesk ? 0 : 9;
+      var z = Math.min(1, (vh - padY) / 888, (vw - padX) / 435);
+      root.style.setProperty('--app-h', vh + 'px');
+      root.style.setProperty('--phone-shift', shift + 'px');
       root.style.setProperty('--z', z);
       // Sheets slide up from the bottom edge of the phone screen.
-      root.style.setProperty('--sheet-mb', ((innerHeight - 876 * z) / 2 + 20 * z) + 'px');
+      root.style.setProperty('--sheet-mb', (innerHeight - (vh / 2 - shift + 418 * z)) + 'px');
     };
     fit();
     var rf = 0;
-    addEventListener('resize', function () {
+    var scheduleFit = function () {
       if (!rf) rf = requestAnimationFrame(function () { rf = 0; fit(); });
-    });
+    };
+    addEventListener('resize', scheduleFit);
+    if (window.visualViewport) visualViewport.addEventListener('resize', scheduleFit);
+    if (desktop.addEventListener) desktop.addEventListener('change', scheduleFit);
   })();
 </script>
 
@@ -581,7 +575,7 @@
 
     // Pull down to close, on phones only. The close button and Escape still work.
     function addDrag(sheet) {
-      let y0 = 0, dy = 0, dragH = 0, dragging = false, id = null, track = [], scrimDrag = null;
+      let y0 = 0, dy = 0, dragH = 0, dragScale = 1, dragging = false, id = null, track = [], scrimDrag = null;
       const rubber = (d) => -Math.min(24, Math.sqrt(d) * 3);
       const reset = () => { dragging = false; id = null; track = []; };
       const body = sheet.querySelector('.sheet__body');
@@ -592,11 +586,12 @@
         const scrolls = body.scrollHeight > body.clientHeight + 1;
         body.classList.toggle('is-scrollable', scrolls);
         if (scrolls && !e.target.closest('.sheet__grabber, .sheet__head')) return;
+        dragScale = parseFloat(getComputedStyle(sheet).scale) || 1;
         id = e.pointerId; y0 = e.clientY; dy = 0; track = [{ y: e.clientY, t: e.timeStamp }];
       });
       sheet.addEventListener('pointermove', (e) => {
         if (e.pointerId !== id) return;
-        dy = e.clientY - y0;
+        dy = (e.clientY - y0) / dragScale;
         track.push({ y: e.clientY, t: e.timeStamp });
         if (track.length > 6) track.shift();
         if (!dragging) {
@@ -624,7 +619,7 @@
         run.dragged = true;
         const first = track[0], last = track[track.length - 1];
         // px per ms; a finger that rested before release has no flick left.
-        const v = e.timeStamp - last.t > 100 ? 0 : (last.y - first.y) / Math.max(1, last.t - first.t);
+        const v = e.timeStamp - last.t > 100 ? 0 : ((last.y - first.y) / dragScale) / Math.max(1, last.t - first.t);
         const h = dragH;
         const from = sheet.style.transform;
         sheet.style.transform = '';
@@ -680,7 +675,7 @@
   const islandEl = document.querySelector('.status__island');
   if (lockEl && document.documentElement.classList.contains('is-locked')) {
     let unlocked = false;
-    let dragging = false, pid = null, y0 = 0, dy = 0, lockH = 1, samples = [];
+    let dragging = false, pid = null, y0 = 0, dy = 0, lockH = 1, lockScale = 1, samples = [];
     const notifTimers = [];
     const clearNotifTimers = () => { while (notifTimers.length) clearTimeout(notifTimers.pop()); };
     const showNotif = (id, onShow) => {
@@ -758,11 +753,12 @@
       dy = 0;
       dragging = false;
       lockH = lockEl.offsetHeight || 1;
+      lockScale = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--z')) || 1;
       samples = [{ y: e.clientY, t: e.timeStamp }];
     });
     lockEl.addEventListener('pointermove', (e) => {
       if (unlocked || e.pointerId !== pid) return;
-      dy = e.clientY - y0;
+      dy = (e.clientY - y0) / lockScale;
       samples.push({ y: e.clientY, t: e.timeStamp });
       if (samples.length > 6) samples.shift();
       if (!dragging) {
@@ -788,7 +784,7 @@
       }
       const first = samples[0], last = samples[samples.length - 1];
       const dt = Math.max(1, last.t - first.t);
-      const vUp = (e.timeStamp - last.t > 90) ? 0 : (first.y - last.y) / dt;
+      const vUp = (e.timeStamp - last.t > 90) ? 0 : ((first.y - last.y) / lockScale) / dt;
       if (e.type !== 'pointercancel' && (-dy > lockH * 0.18 || vUp > 0.38)) {
         unlock(vUp);
       } else {
@@ -829,6 +825,13 @@
   // It tracks the input directly, so it stays on with reduced motion. CSS hides it with reduced transparency.
   const screenEl = document.querySelector('.screen');
   const device = document.querySelector('.device');
+  // Keep in-app mobile browsers from rubber-banding the stage behind the 3D phone.
+  document.addEventListener('touchmove', (e) => {
+    if (!document.documentElement.classList.contains('framed')) return;
+    if (e.target.closest('dialog.sheet')) return;
+    if (screenEl && screenEl.contains(e.target) && !document.documentElement.classList.contains('is-locked') && screenEl.scrollHeight > screenEl.clientHeight + 1) return;
+    e.preventDefault();
+  }, { passive: false });
   document.querySelectorAll('.heatmap, .dock').forEach((el) => {
     const wrap = document.createElement('span');
     wrap.className = 'glass__light';
